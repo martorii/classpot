@@ -115,7 +115,7 @@ A simple, cheap platform for independent gyms and studios in Spain to publish cl
 ## Architecture
 
 - **App:** Next.js with TypeScript, as an installable web app.
-- **Database and login:** Supabase (Postgres), in an EU region.
+- **Database and login:** Supabase (Postgres), in an EU region (Frankfurt, `eu-central-1`).
 - **Hosting:** Vercel, with server functions in an EU region (Frankfurt).
 - **Payments:** Stripe Connect. Each gym connects its own account and members pay that account directly.
 - **Ready for native apps:** booking and payment rules live in a separate core module, reached through a versioned API. Screens never contain business rules.
