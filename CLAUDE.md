@@ -41,6 +41,9 @@ Tools: pnpm, next-intl for translations, Vitest for unit tests, Playwright for b
 | Browser tests | `pnpm build && pnpm test:e2e` (database must be running) |
 | Database changes | `pnpm supabase migration new <name>`, then `pnpm db:reset` (erases local data) |
 
+Live services: the Supabase project `classpot` (`yesjoolzeecqujzfzjjr`, Frankfurt) and the Vercel project linked to this repository.
+Vercel deploys `main` to production and every other branch as a preview. Check either one at `/api/v1/health`.
+
 ## Code rules
 
 - Booking, credit and payment rules live in the core module, never in screens. Native apps will reuse them through the API.
