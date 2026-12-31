@@ -56,11 +56,11 @@ Target dates: Checkpoint A `____`, Checkpoint B `____`, switch `____`
 **Branch:** `step-01-skeleton`
 
 **Gated tests**
-- [ ] Type checks, linting and unit tests run automatically on every push, and a failure blocks merging
+- [x] Type checks, linting and unit tests run automatically on every push, and a failure blocks merging
 - [x] A browser test opens the home page in Spanish and in English
 - [x] A test fails if a text exists in one language but not the other
-- [ ] A health-check page confirms the database is reachable
-- [ ] Database and server functions are confirmed to be in an EU region
+- [x] A health-check page confirms the database is reachable
+- [x] Database and server functions are confirmed to be in an EU region
 
 ### Step 02: Logins, gyms and roles
 **What and why:** People sign in, belong to one or more gyms, and have a role in each. Separating gym data is built now because adding it later is risky. The owner gets a simple way to create a gym and invite its admin.
