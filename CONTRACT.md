@@ -111,6 +111,9 @@ A simple, cheap platform for independent gyms and studios in Spain to publish cl
 | Flat monthly fee, invoiced by hand | Easy to sell against pricier rivals | Tiers, percentage, free pilot |
 | Test early, switch once | Early feedback without the gym running two systems | Staged release to all members, one big launch |
 | Strict tests on booking, money and data separation | Those bugs would lose the customer | Strict everywhere, mostly manual |
+| Sign in with a one-time code sent by email | No passwords to forget or leak | Passwords, social logins |
+| Anyone can join from a gym's page, as a member | No work for the gym. Admins and instructors need an invite. | Invite only |
+| Invites work once, for one email address, for 7 days | A forwarded or old link is useless to others | Open links |
 
 ## Architecture
 
@@ -190,5 +193,3 @@ The tax adviser's answer is still required before step 11.
 | Can someone who isn't on the waitlist take a spot that opens? | Undecided. Needed by step 08. |
 | If a member has a membership and a pack, which is used first? | The membership, then the pack that expires soonest |
 | Claiming a spot after the cancellation deadline | Allowed, with a clear warning that it can't be cancelled for free |
-| How do people sign in? | A one-time code sent by email |
-| Can anyone create a profile at a gym? | Yes, from the gym's page |

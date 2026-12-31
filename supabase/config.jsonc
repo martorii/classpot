@@ -228,7 +228,7 @@
 
     "rate_limit": {
       // Number of emails that can be sent per hour. Requires auth.email.smtp to be enabled.
-      "email_sent": 2,
+      "email_sent": 1000,
       // Number of SMS messages that can be sent per hour. Requires auth.sms to be enabled.
       "sms_sent": 30,
       // Number of anonymous sign-ins that can be made per hour per IP address. Requires enable_anonymous_sign_ins = true.
@@ -238,7 +238,7 @@
       // Number of sign up and sign-in requests that can be made in a 5 minute interval per IP address (excludes anonymous users).
       "sign_in_sign_ups": 30,
       // Number of OTP / Magic link verifications that can be made in a 5 minute interval per IP address.
-      "token_verifications": 30,
+      "token_verifications": 1000,
       // Number of Web3 logins that can be made in a 5 minute interval per IP address.
       "web3": 30
     },
@@ -282,6 +282,17 @@
       //   "sender_name": "Admin"
       // },
 
+      // New people get "confirmation" and returning people get "magic_link". Both carry the same code.
+      "template": {
+        "confirmation": {
+          "subject": "{{ if eq .Data.locale \"en\" }}Your Classpot code{{ else }}Tu código de Classpot{{ end }}",
+          "content_path": "./supabase/templates/sign_in_code.html"
+        },
+        "magic_link": {
+          "subject": "{{ if eq .Data.locale \"en\" }}Your Classpot code{{ else }}Tu código de Classpot{{ end }}",
+          "content_path": "./supabase/templates/sign_in_code.html"
+        }
+      },
       // Uncomment to customize email template
       // "template": {
       //   "invite": {

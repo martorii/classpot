@@ -3,10 +3,90 @@
     "title": "Classpot",
     "description": "Simple bookings and payments for independent gyms."
   },
+  "Header": {
+    "languages": "Language",
+    "signOut": "Sign out"
+  },
   "Home": {
     "title": "Class bookings made simple",
     "intro": "Classpot helps independent gyms publish their classes and manage bookings.",
-    "status": "We're getting the app ready.",
-    "languages": "Language"
+    "signIn": "Sign in"
+  },
+  "NotFound": {
+    "title": "Page not found",
+    "text": "It doesn't exist, or you don't have access to it."
+  },
+  "SignIn": {
+    "title": "Sign in",
+    "intro": "We'll email you a code. You don't need a password.",
+    "email": "Email address",
+    "code": "Code sent to {email}",
+    "continue": "Continue"
+  },
+  "MyGyms": {
+    "title": "Your gyms",
+    "empty": "You aren't in any gym yet. Open your gym's page or your invite to join.",
+    "owner": "Manage Classpot"
+  },
+  "Roles": {
+    "member": "Member",
+    "instructor": "Instructor",
+    "admin": "Admin"
+  },
+  "Gym": {
+    "signInToJoin": "Sign in to join",
+    "yourName": "Your name",
+    "join": "Join",
+    "welcome": "Hello, {name}. Your role here: {role}.",
+    "manage": "Manage the gym",
+    "otherGyms": "Switch gym"
+  },
+  "Admin": {
+    "title": "Manage the gym",
+    "people": "People",
+    "invite": "Invite",
+    "openInvites": "Open invites"
+  },
+  "Owner": {
+    "title": "Manage Classpot",
+    "newGym": "New gym",
+    "name": "Name",
+    "slug": "Short address",
+    "slugHelp": "Lowercase letters, numbers and hyphens. For example: my-gym",
+    "timeZone": "Time zone",
+    "timeZones": {
+      "Europe/Madrid": "Mainland Spain and Balearic Islands",
+      "Atlantic/Canary": "Canary Islands",
+      "Africa/Ceuta": "Ceuta and Melilla"
+    },
+    "create": "Create gym",
+    "gyms": "Gyms",
+    "empty": "There are no gyms yet.",
+    "inviteAdmin": "Invite an admin"
+  },
+  "Invite": {
+    "email": "Email address",
+    "role": "Role",
+    "create": "Create invite",
+    "link": "Invite link",
+    "linkHelp": "Copy it now and send it to that person: it won't be shown again. It works once, only for that address, and expires in 7 days.",
+    "invited": "You've been invited to join. Your role: {role}.",
+    "signInFirst": "Sign in with the email address that was invited.",
+    "signIn": "Sign in",
+    "yourName": "Your name",
+    "accept": "Accept invite",
+    "invalidTitle": "This invite isn't valid",
+    "invalidText": "It has been used or has expired. Ask your gym for a new one."
+  },
+  "Errors": {
+    "not_allowed": "You don't have permission to do this.",
+    "invalid_input": "Check the details and try again.",
+    "slug_taken": "That short address is already taken.",
+    "gym_not_found": "That gym doesn't exist.",
+    "invite_invalid": "The invite has been used or has expired.",
+    "invite_wrong_email": "The invite is for another email address. Sign out, then sign in with the invited one.",
+    "code_invalid": "The code is wrong or has expired.",
+    "too_many_attempts": "Too many attempts. Wait a little and try again.",
+    "unexpected": "Something went wrong. Please try again."
   }
 }

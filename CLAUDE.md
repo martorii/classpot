@@ -38,16 +38,20 @@ Tools: pnpm, next-intl for translations, Vitest for unit tests, Playwright for b
 | Local database | `pnpm db:start`, then copy `.env.example` to `.env.local` and fill in the key it prints |
 | Run locally | `pnpm dev` |
 | Types, lint and unit tests | `pnpm check` |
+| Database tests | `pnpm test:db` (database must be running) |
 | Browser tests | `pnpm build && pnpm test:e2e` (database must be running) |
-| Database changes | `pnpm supabase migration new <name>`, then `pnpm db:reset` (erases local data) |
+| Database changes | `pnpm supabase migration new <name>`, then `pnpm db:reset` (erases local data) and `pnpm db:types` |
 
 Live services: the Supabase project `classpot` (`yesjoolzeecqujzfzjjr`, Frankfurt) and the Vercel project linked to this repository.
 Vercel deploys `main` to production and every other branch as a preview. Check either one at `/api/v1/health`.
+
+The local database catches all email at http://127.0.0.1:54324, including sign-in codes. To make someone the platform owner, add their user ID to `platform_owners`.
 
 ## Code rules
 
 - Booking, credit and payment rules live in the core module, never in screens. Native apps will reuse them through the API.
 - Every table with gym data has a gym ID and database access rules, plus a test proving other gyms can't reach it.
+- Tables are closed until a migration grants access. People only read tables; every change goes through a database function that checks the caller.
 - Check capacity and credits inside a single database transaction with locking.
 - Credit changes are new ledger entries. Never edit or delete one.
 - Stripe events are the truth about payments, and handling the same event twice must be harmless.
