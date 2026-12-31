@@ -1,0 +1,12 @@
+{
+  "Metadata": {
+    "title": "Classpot",
+    "description": "Simple bookings and payments for independent gyms."
+  },
+  "Home": {
+    "title": "Class bookings made simple",
+    "intro": "Classpot helps independent gyms publish their classes and manage bookings.",
+    "status": "We're getting the app ready.",
+    "languages": "Language"
+  }
+}
