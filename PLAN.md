@@ -68,11 +68,11 @@ Target dates: Checkpoint A `____`, Checkpoint B `____`, switch `____`
 **Branch:** `step-02-gyms-and-roles`
 
 **Gated tests**
-- [ ] For every table holding gym data, a user of gym A cannot read, add, change or delete gym B's rows, tested directly against the database
-- [ ] A test fails if a new table with gym data has no access rules
-- [ ] One person with profiles in two gyms can switch between them and sees only the selected gym's data
-- [ ] A member cannot open admin pages or call admin actions
-- [ ] An invite works once and expires
+- [x] For every table holding gym data, a user of gym A cannot read, add, change or delete gym B's rows, tested directly against the database
+- [x] A test fails if a new table with gym data has no access rules
+- [x] One person with profiles in two gyms can switch between them and sees only the selected gym's data
+- [x] A member cannot open admin pages or call admin actions
+- [x] An invite works once and expires
 
 ### Step 03: Book one class, end to end
 **What and why:** The thinnest useful slice. An admin adds a one-off session, a member books it, and both see the result. It proves the hardest rule, capacity, early on.

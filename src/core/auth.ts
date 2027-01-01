@@ -1,0 +1,33 @@
+import type { Database } from "@/lib/database.types";
+import type { AuthError, SupabaseClient } from "@supabase/supabase-js";
+import { failure, success, type Result } from "./result";
+
+type Db = SupabaseClient<Database>;
+
+function authFailure(error: AuthError) {
+  if (error.status === 429) return failure("too_many_attempts");
+  if (error.code === "otp_expired") return failure("code_invalid");
+  if (error.code === "validation_failed" || error.code === "email_address_invalid") return failure("invalid_input");
+  return failure(error.message);
+}
+
+/** Emails a one-time code. The answer is the same whether or not the address is known. */
+export async function sendSignInCode(db: Db, email: string, locale: string): Promise<Result<null>> {
+  // The language is stored with the login so that emails can use it.
+  const { error } = await db.auth.signInWithOtp({ email, options: { data: { locale } } });
+  return error ? authFailure(error) : success(null);
+}
+
+export async function verifySignInCode(db: Db, email: string, code: string, locale: string): Promise<Result<null>> {
+  const { data, error } = await db.auth.verifyOtp({ email, token: code, type: "email" });
+  if (error) return authFailure(error);
+  if (data.user && data.user.user_metadata.locale !== locale) {
+    await db.auth.updateUser({ data: { locale } });
+  }
+  return success(null);
+}
+
+/** Where to go after signing in. Only plain paths inside the app, so a link can't send people elsewhere. */
+export function safeNextPath(next: unknown): string {
+  return typeof next === "string" && /^\/[a-z0-9][a-z0-9/-]*$/.test(next) ? next : "/gyms";
+}
