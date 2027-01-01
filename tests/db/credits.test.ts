@@ -1,6 +1,6 @@
 import type { Client } from "pg";
 import { describe, expect, it } from "vitest";
-import { addMember, allAtOnce, createGym, createSession, inTransaction, queryAs, withSavedGym, type GymFixture } from "./helpers";
+import { addMember, allAtOnce, createGym, inTransaction, queryAs, withSavedGym, type GymFixture } from "./helpers";
 
 // Dates are far in the future, so that these tests never depend on today's date.
 

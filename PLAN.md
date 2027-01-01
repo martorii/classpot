@@ -105,12 +105,12 @@ Target dates: Checkpoint A `____`, Checkpoint B `____`, switch `____`
 **Branch:** `step-05-plans-and-credits`
 
 **Gated tests**
-- [ ] Unlimited, X per period and pack plans each allow and refuse the right bookings
-- [ ] Plans limited to certain class types are respected
-- [ ] The allowance resets each period with no rollover
-- [ ] Expired packs cannot be used
-- [ ] Two simultaneous bookings with one credit left: only one succeeds
-- [ ] After hundreds of random actions, each balance equals its ledger and is never negative
+- [x] Unlimited, X per period and pack plans each allow and refuse the right bookings
+- [x] Plans limited to certain class types are respected
+- [x] The allowance resets each period with no rollover
+- [x] Expired packs cannot be used
+- [x] Two simultaneous bookings with one credit left: only one succeeds
+- [x] After hundreds of random actions, each balance equals its ledger and is never negative
 
 ### Step 06: Cancellation rules
 **What and why:** The gym's deadline, returned or lost credits, and classes cancelled by the gym. It needs the credits from step 05.

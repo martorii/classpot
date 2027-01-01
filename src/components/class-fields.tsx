@@ -4,7 +4,7 @@ import { dayToDate } from "@/core/dates";
 import type { ClassDetails } from "@/core/sessions";
 
 export interface ClassChoices {
-  classTypes: string[];
+  classTypes: { id: string; name: string }[];
   instructors: { id: string; name: string }[];
 }
 
@@ -20,8 +20,8 @@ export function ClassFields({ choices, current }: { choices: ClassChoices; curre
         <small>{t("typeHelp")}</small>
       </label>
       <datalist id={listId}>
-        {choices.classTypes.map((name) => (
-          <option key={name} value={name} />
+        {choices.classTypes.map(({ id, name }) => (
+          <option key={id} value={name} />
         ))}
       </datalist>
       <label>

@@ -11,6 +11,7 @@ export type InviteRole = Exclude<GymRole, "member">;
 export const timeZones = ["Europe/Madrid", "Atlantic/Canary", "Africa/Ceuta"] as const;
 
 export interface MyProfile {
+  id: string;
   name: string;
   role: GymRole;
   gym: { id: string; slug: string; name: string; time_zone: string };
@@ -20,7 +21,7 @@ export async function listMyProfiles(db: Db, userId: string): Promise<MyProfile[
   return rows(
     await db
       .from("gym_profiles")
-      .select("name, role, gym:gyms!inner(id, slug, name, time_zone)")
+      .select("id, name, role, gym:gyms!inner(id, slug, name, time_zone)")
       .eq("user_id", userId)
       .order("created_at"),
   );

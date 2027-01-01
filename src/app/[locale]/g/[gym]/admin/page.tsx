@@ -18,13 +18,18 @@ export default async function GymAdminPage({ params }: PageProps<"/[locale]/g/[g
     <Page signedIn>
       <Link href={`/g/${slug}`}>{mine.gym.name}</Link>
       <h1>{t("title")}</h1>
-      <Link href={`/g/${slug}/admin/classes`}>{t("classes")}</Link>
+      <p>
+        <Link href={`/g/${slug}/admin/classes`}>{t("classes")}</Link>
+      </p>
+      <p>
+        <Link href={`/g/${slug}/admin/plans`}>{t("plans")}</Link>
+      </p>
       <section>
         <h2>{t("people")}</h2>
         <ul>
           {people.map((person) => (
             <li key={person.id}>
-              {person.name} <span>{tRoles(person.role)}</span>
+              <Link href={`/g/${slug}/admin/people/${person.id}`}>{person.name}</Link> <span>{tRoles(person.role)}</span>
             </li>
           ))}
         </ul>

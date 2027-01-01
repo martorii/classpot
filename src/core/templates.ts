@@ -33,8 +33,8 @@ export async function listTemplates(db: Db, gymId: string): Promise<WeeklyClass[
   }));
 }
 
-export async function listClassTypes(db: Db, gymId: string): Promise<string[]> {
-  return rows(await db.from("class_types").select("name").eq("gym_id", gymId).order("name")).map(({ name }) => name);
+export async function listClassTypes(db: Db, gymId: string): Promise<{ id: string; name: string }[]> {
+  return rows(await db.from("class_types").select("id, name").eq("gym_id", gymId).order("name"));
 }
 
 const templateParameters = (details: WeeklyDetails) => ({

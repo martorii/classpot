@@ -6,6 +6,7 @@ import { safeNextPath, sendSignInCode, verifySignInCode } from "@/core/auth";
 import { acceptInvite, createGym, createInvite, joinGym, type InviteRole } from "@/core/gyms";
 import type { ErrorCode, Result } from "@/core/result";
 import { bookSession, cancelBooking, cancelSession, createSession, updateSession } from "@/core/sessions";
+import { adjustCredits, archiveProduct, assignProduct, createProduct, endEntitlement, type NewProduct } from "@/core/plans";
 import { createTemplate, stopTemplate, updateTemplate } from "@/core/templates";
 import { redirect } from "@/i18n/navigation";
 import { createPublicClient, createRequestClient } from "@/lib/supabase";
@@ -98,8 +99,8 @@ const weeklyDetails = (form: FormData) => ({
   startTime: text(form, "startTime"),
 });
 
-/** Shows the result, and the timetable as it is now: it may have changed since the page was opened. */
-function finishTimetableChange(result: Result<unknown>): FormState {
+/** Shows the result, and the gym as it is now: it may have changed since the page was opened. */
+function finishGymChange(result: Result<unknown>): FormState {
   revalidatePath("/[locale]/g/[gym]", "layout");
   return result.ok ? {} : { error: result.error, count: result.count };
 }
@@ -110,11 +111,11 @@ export async function createSessionAction(_: FormState, form: FormData): Promise
     ...classDetails(form),
     startsAt,
   });
-  return { ...finishTimetableChange(result), addedOn: result.ok ? startsAt.slice(0, 10) : undefined };
+  return { ...finishGymChange(result), addedOn: result.ok ? startsAt.slice(0, 10) : undefined };
 }
 
 export async function updateSessionAction(_: FormState, form: FormData): Promise<FormState> {
-  return finishTimetableChange(
+  return finishGymChange(
     await updateSession(await createRequestClient(), text(form, "sessionId"), {
       ...classDetails(form),
       startsAt: text(form, "startsAt"),
@@ -123,13 +124,13 @@ export async function updateSessionAction(_: FormState, form: FormData): Promise
 }
 
 export async function cancelSessionAction(_: FormState, form: FormData): Promise<FormState> {
-  return finishTimetableChange(
+  return finishGymChange(
     await cancelSession(await createRequestClient(), text(form, "sessionId"), confirmed(form)),
   );
 }
 
 export async function createTemplateAction(_: FormState, form: FormData): Promise<FormState> {
-  return finishTimetableChange(
+  return finishGymChange(
     await createTemplate(await createRequestClient(), text(form, "gymId"), {
       ...weeklyDetails(form),
       startsOn: text(form, "startsOn"),
@@ -138,21 +139,60 @@ export async function createTemplateAction(_: FormState, form: FormData): Promis
 }
 
 export async function updateTemplateAction(_: FormState, form: FormData): Promise<FormState> {
-  return finishTimetableChange(
+  return finishGymChange(
     await updateTemplate(await createRequestClient(), text(form, "templateId"), weeklyDetails(form), confirmed(form)),
   );
 }
 
 export async function stopTemplateAction(_: FormState, form: FormData): Promise<FormState> {
-  return finishTimetableChange(
+  return finishGymChange(
     await stopTemplate(await createRequestClient(), text(form, "templateId"), confirmed(form)),
   );
 }
 
 export async function bookAction(_: FormState, form: FormData): Promise<FormState> {
-  return finishTimetableChange(await bookSession(await createRequestClient(), text(form, "sessionId")));
+  return finishGymChange(await bookSession(await createRequestClient(), text(form, "sessionId")));
 }
 
 export async function cancelBookingAction(_: FormState, form: FormData): Promise<FormState> {
-  return finishTimetableChange(await cancelBooking(await createRequestClient(), text(form, "bookingId")));
+  return finishGymChange(await cancelBooking(await createRequestClient(), text(form, "bookingId")));
+}
+
+const optionalNumber = (form: FormData, name: string) => (text(form, name) ? Number(text(form, name)) : null);
+
+export async function createProductAction(_: FormState, form: FormData): Promise<FormState> {
+  return finishGymChange(
+    await createProduct(await createRequestClient(), text(form, "gymId"), {
+      kind: text(form, "kind") as NewProduct["kind"], // checked by the database, like the rest
+      name: text(form, "name"),
+      classes: optionalNumber(form, "classes"),
+      period: (text(form, "period") || null) as NewProduct["period"],
+      validDays: optionalNumber(form, "validDays"),
+      classTypeIds: form.getAll("classTypeIds").map(String),
+    }),
+  );
+}
+
+export async function archiveProductAction(_: FormState, form: FormData): Promise<FormState> {
+  return finishGymChange(await archiveProduct(await createRequestClient(), text(form, "productId")));
+}
+
+export async function assignProductAction(_: FormState, form: FormData): Promise<FormState> {
+  return finishGymChange(
+    await assignProduct(await createRequestClient(), text(form, "profileId"), {
+      productId: text(form, "productId"),
+      startsOn: text(form, "startsOn"),
+      endsOn: text(form, "endsOn") || null,
+    }),
+  );
+}
+
+export async function endEntitlementAction(_: FormState, form: FormData): Promise<FormState> {
+  return finishGymChange(await endEntitlement(await createRequestClient(), text(form, "entitlementId")));
+}
+
+export async function adjustCreditsAction(_: FormState, form: FormData): Promise<FormState> {
+  return finishGymChange(
+    await adjustCredits(await createRequestClient(), text(form, "entitlementId"), Number(text(form, "amount"))),
+  );
 }
