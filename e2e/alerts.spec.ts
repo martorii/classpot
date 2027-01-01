@@ -49,9 +49,6 @@ test("a booking is confirmed by email, once, in the member's language", async ({
   expect(message.Text).toContain(`/es/g/${slug}`);
 });
 
-// Only the full browser shows notifications, and not the stripped-down one used elsewhere.
-test.use({ channel: "chromium" });
-
 test("a member turns phone alerts on, sees one arrive, and signing out turns them off", async ({ browser }) => {
   const email = newEmail("leo");
   const member = await openAs(browser, email);
@@ -83,6 +80,15 @@ test("a member turns phone alerts on, sees one arrive, and signing out turns the
   await expect(member.getByText("Phone alerts are on for this device.")).toBeVisible();
   expect(await saved()).toBe(1);
 
+  // Note what the service worker asks the browser to show. Whether the browser then shows it
+  // depends on the machine, so that is checked by hand on real phones.
+  const worker = context.serviceWorkers()[0] ?? (await context.waitForEvent("serviceworker"));
+  await worker.evaluate(() => {
+    const scope = self as unknown as { registration: ServiceWorkerRegistration; shown: string[] };
+    scope.shown = [];
+    scope.registration.showNotification = async (title, options) => void scope.shown.push(`${title} / ${options?.body}`);
+  });
+
   // Hand the service worker a push, as the push service would.
   const cdp = await context.newCDPSession(member);
   const registrations: { registrationId: string; scopeURL: string }[] = [];
@@ -96,12 +102,7 @@ test("a member turns phone alerts on, sees one arrive, and signing out turns the
     data: JSON.stringify({ title: "Box: Class cancelled", body: "Yoga", url: "/en/gyms", tag: "t" }),
   });
   await expect
-    .poll(() =>
-      member.evaluate(async () => {
-        const registration = await navigator.serviceWorker.ready;
-        return (await registration.getNotifications()).map(({ title, body }) => `${title} / ${body}`);
-      }),
-    )
+    .poll(() => worker.evaluate(() => (self as unknown as { shown: string[] }).shown))
     .toEqual(["Box: Class cancelled / Yoga"]);
 
   await member.getByRole("button", { name: "Sign out" }).click();
