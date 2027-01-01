@@ -14,14 +14,14 @@ export interface MyProfile {
   id: string;
   name: string;
   role: GymRole;
-  gym: { id: string; slug: string; name: string; time_zone: string };
+  gym: { id: string; slug: string; name: string; time_zone: string; cancellation_hours: number };
 }
 
 export async function listMyProfiles(db: Db, userId: string): Promise<MyProfile[]> {
   return rows(
     await db
       .from("gym_profiles")
-      .select("id, name, role, gym:gyms!inner(id, slug, name, time_zone)")
+      .select("id, name, role, gym:gyms!inner(id, slug, name, time_zone, cancellation_hours)")
       .eq("user_id", userId)
       .order("created_at"),
   );
@@ -88,6 +88,12 @@ export async function acceptInvite(db: Db, token: string, name: string): Promise
 
 export async function joinGym(db: Db, slug: string, name: string): Promise<Result<null>> {
   const { error } = await db.rpc("join_gym", { slug, name });
+  return error ? failure(error) : success(null);
+}
+
+/** Applies at once, also to classes already booked. */
+export async function setCancellationHours(db: Db, gymId: string, hours: number): Promise<Result<null>> {
+  const { error } = await db.rpc("set_cancellation_hours", { gym_id: gymId, hours });
   return error ? failure(error) : success(null);
 }
 

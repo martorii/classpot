@@ -68,14 +68,42 @@ export function WeekTimetable({ sessions, timeZone, week, path, children }: Prop
   );
 }
 
-/** Lets a member book the class, or cancel their booking. */
-export function BookingControls({ session }: { session: ClassSession }) {
+interface BookingProps {
+  session: ClassSession;
+  timeZone: string;
+  now: Date;
+  /** Whether booking would use up a credit. */
+  usesCredits: boolean;
+}
+
+/** Lets a member book the class, or cancel their booking, and says if cancelling loses the credit. */
+export function BookingControls({ session, timeZone, now, usesCredits }: BookingProps) {
   const t = useTranslations("Classes");
+  const format = useFormatter();
+  const cancelBy = new Date(session.cancelBy);
+  const isLate = now > cancelBy;
   const spotsLeft = session.capacity - session.booked;
   if (session.myBookingId) {
     return (
       <>
         <p>{t("booked")}</p>
+        {session.myBookingUsedCredit && (
+          <small>
+            {isLate
+              ? t("lateToCancel")
+              : t("cancelBy", {
+                  time: format.dateTime(cancelBy, {
+                    weekday: "long",
+                    day: "numeric",
+                    month: "long",
+                    hour: "2-digit",
+                    minute: "2-digit",
+                    hourCycle: "h23",
+                    timeZone,
+                  }),
+                })}
+          </small>
+        )}
         <ActionForm key="cancel" action={cancelBookingAction} submitLabel={t("cancel")} quiet>
           <input type="hidden" name="bookingId" value={session.myBookingId} />
         </ActionForm>
@@ -86,6 +114,7 @@ export function BookingControls({ session }: { session: ClassSession }) {
   return (
     <>
       <p>{t("spots", { count: spotsLeft })}</p>
+      {isLate && usesCredits && <small>{t("lateToBook")}</small>}
       <ActionForm key="book" action={bookAction} submitLabel={t("book")}>
         <input type="hidden" name="sessionId" value={session.id} />
       </ActionForm>

@@ -120,6 +120,7 @@ A simple, cheap platform for independent gyms and studios in Spain to publish cl
 | The class's date decides which week or month it counts towards, and whether a pack is still valid | Members can book ahead without using up this month's classes | Counting the day the booking is made |
 | A plan's weeks and months count from its first day | Fair to someone who joins mid-month, and matches how memberships renew | Calendar weeks and months |
 | Admins and instructors book without a plan, but take up a spot | Staff usually train for free | Giving each of them a plan |
+| A new gym's cancellation deadline is 4 hours. The gym's admin can change it, which also affects existing bookings | One simple rule at any moment, and it follows a class that is moved | Fixing the deadline when each booking is made |
 | Plans and packs can't be edited, only archived | Nobody's plan changes without them knowing | Editing what people already have |
 
 ## Architecture

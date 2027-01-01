@@ -13,6 +13,7 @@ export const errorCodes = [
   "no_plan",
   "no_credits",
   "booking_not_found",
+  "late_cancellation",
   "session_cancelled",
   "capacity_below_bookings",
   "has_bookings",

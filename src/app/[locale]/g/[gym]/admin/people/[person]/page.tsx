@@ -106,7 +106,7 @@ export default async function AdminPersonPage({ params }: PageProps<"/[locale]/g
             {history.map((entry) => (
               <li key={entry.id}>
                 <div>
-                  {t(entry.reason)}
+                  {t(entry.lost ? "lost" : entry.reason)}
                   {entry.session && `: ${entry.session.classType}, ${moment(entry.session.startsAt)}`}
                   <br />
                   <small>

@@ -7,14 +7,14 @@ export type Database = {
           Tables: {
             "bookings": {
                   Row: {
-                    "cancelled_at": string | null,"created_at": string,"credit_period_id": string | null,"entitlement_id": string | null,"gym_id": string,"id": string,"profile_id": string,"session_id": string,"status": Database["public"]['Enums']["booking_status"]
+                    "cancelled_at": string | null,"cancelled_late": boolean,"created_at": string,"credit_period_id": string | null,"entitlement_id": string | null,"gym_id": string,"id": string,"profile_id": string,"session_id": string,"status": Database["public"]['Enums']["booking_status"]
                   }
                   ComputedFields: never
                   Insert: {
-                    "cancelled_at"?: string | null,"created_at"?: string,"credit_period_id"?: string | null,"entitlement_id"?: string | null,"gym_id": string,"id"?: string,"profile_id": string,"session_id": string,"status"?: Database["public"]['Enums']["booking_status"]
+                    "cancelled_at"?: string | null,"cancelled_late"?: boolean,"created_at"?: string,"credit_period_id"?: string | null,"entitlement_id"?: string | null,"gym_id": string,"id"?: string,"profile_id": string,"session_id": string,"status"?: Database["public"]['Enums']["booking_status"]
                   }
                   Update: {
-                    "cancelled_at"?: string | null,"created_at"?: string,"credit_period_id"?: string | null,"entitlement_id"?: string | null,"gym_id"?: string,"id"?: string,"profile_id"?: string,"session_id"?: string,"status"?: Database["public"]['Enums']["booking_status"]
+                    "cancelled_at"?: string | null,"cancelled_late"?: boolean,"created_at"?: string,"credit_period_id"?: string | null,"entitlement_id"?: string | null,"gym_id"?: string,"id"?: string,"profile_id"?: string,"session_id"?: string,"status"?: Database["public"]['Enums']["booking_status"]
                   }
                   Relationships: [
                     {
@@ -251,14 +251,14 @@ isOneToOne: false
                   ]
                 },"gyms": {
                   Row: {
-                    "created_at": string,"id": string,"name": string,"slug": string,"time_zone": string
+                    "cancellation_hours": number,"created_at": string,"id": string,"name": string,"slug": string,"time_zone": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"id"?: string,"name": string,"slug": string,"time_zone": string
+                    "cancellation_hours"?: number,"created_at"?: string,"id"?: string,"name": string,"slug": string,"time_zone": string
                   }
                   Update: {
-                    "created_at"?: string,"id"?: string,"name"?: string,"slug"?: string,"time_zone"?: string
+                    "cancellation_hours"?: number,"created_at"?: string,"id"?: string,"name"?: string,"slug"?: string,"time_zone"?: string
                   }
                   Relationships: [
                     
@@ -371,7 +371,7 @@ isOneToOne: false
 { Args: { "session_id": string }; Returns: string
                            },
 "cancel_booking":
-{ Args: { "booking_id": string }; Returns: undefined
+{ Args: { "accept_late"?: boolean,"booking_id": string }; Returns: undefined
                            },
 "cancel_session":
 { Args: { "confirmed": boolean,"session_id": string }; Returns: undefined
@@ -417,8 +417,11 @@ isOneToOne: false
                            },
 "list_sessions":
 { Args: { "from_date": string,"gym_id": string,"to_date": string }; Returns: {
-              "booked": number,"cancelled": boolean,"capacity": number,"class_type": string,"duration_minutes": number,"id": string,"instructor": string,"instructor_id": string,"my_booking_id": string,"starts_at": string,"weekly": boolean
+              "booked": number,"cancel_by": string,"cancelled": boolean,"capacity": number,"class_type": string,"duration_minutes": number,"id": string,"instructor": string,"instructor_id": string,"my_booking_id": string,"my_booking_used_credit": boolean,"starts_at": string,"weekly": boolean
             }[]
+                           },
+"set_cancellation_hours":
+{ Args: { "gym_id": string,"hours": number }; Returns: undefined
                            },
 "stop_template":
 { Args: { "confirmed": boolean,"template_id": string }; Returns: undefined

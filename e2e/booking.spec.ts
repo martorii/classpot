@@ -87,6 +87,7 @@ test("an app can list, book and cancel through the API", async ({ browser, reque
 
   const again = await request.post(bookings, { headers });
   expect([again.status(), await again.json()]).toEqual([409, { error: "already_booked" }]);
+  expect((await list()).sessions).toMatchObject([{ myBookingUsedCredit: false }]);
   expect((await request.delete(`/api/v1/bookings/${id}`, { headers })).status()).toBe(200);
   expect((await list()).sessions).toMatchObject([{ booked: 0, myBookingId: null }]);
 

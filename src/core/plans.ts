@@ -42,6 +42,8 @@ export interface CreditEntry {
   product: string;
   /** The class it was used for, or came back from. */
   session: { classType: string; startsAt: string } | null;
+  /** The booking was cancelled too late, so its credit stays used. */
+  lost: boolean;
 }
 
 /** What the gym offers now, without archived products. */
@@ -146,7 +148,7 @@ export async function listCreditHistory(db: Db, profileId: string): Promise<Cred
       .select(
         `id, amount, reason, created_at,
         period:credit_periods!inner(held:entitlements!inner(profile_id, product:products!inner(name))),
-        booking:bookings(session:class_sessions!inner(starts_at, type:class_types!inner(name)))`,
+        booking:bookings(cancelled_late, session:class_sessions!inner(starts_at, type:class_types!inner(name)))`,
       )
       .eq("period.held.profile_id", profileId)
       .order("created_at", { ascending: false })
@@ -158,6 +160,7 @@ export async function listCreditHistory(db: Db, profileId: string): Promise<Cred
     reason,
     createdAt: created_at,
     product: period.held.product.name,
+    lost: reason === "used" && booking?.cancelled_late === true,
     session: booking && { classType: booking.session.type.name, startsAt: booking.session.starts_at },
   }));
 }
