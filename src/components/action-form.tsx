@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { startTransition, useActionState, useEffect, useRef, type ReactNode } from "react";
+import { startTransition, useActionState, useEffect, useRef, useState, type ReactNode } from "react";
 import type { FormState } from "@/app/[locale]/actions";
 
 interface Props {
@@ -22,10 +22,15 @@ export function ActionForm({ action, submitLabel, quiet, children, result }: Pro
     // Keep what was typed if the action failed, and start afresh if it worked.
     if (!state.error) form.current?.reset();
   }, [state]);
+  // A warning about bookings only covers what was sent, so changing the form takes it back.
+  const [changedAfter, setChangedAfter] = useState<FormState>();
+  const warned = state.error === "has_bookings";
+  const confirming = warned && changedAfter !== state;
   return (
     <form
       ref={form}
       action={dispatch}
+      onChange={() => setChangedAfter(state)}
       onSubmit={(event) => {
         // React would otherwise clear the form even if the action fails.
         event.preventDefault();
@@ -34,8 +39,11 @@ export function ActionForm({ action, submitLabel, quiet, children, result }: Pro
       }}
     >
       {typeof children === "function" ? children(state) : children}
-      {state.error && <p role="alert">{t(state.error)}</p>}
-      <button disabled={pending} className={quiet ? "quiet" : undefined}>{submitLabel}</button>
+      {state.error && (!warned || confirming) && <p role="alert">{t(state.error, { count: state.count ?? 0 })}</p>}
+      {confirming && <input type="hidden" name="confirmed" value="yes" />}
+      <button disabled={pending} className={quiet ? "quiet" : undefined}>
+        {confirming ? t("confirm") : submitLabel}
+      </button>
       {result?.(state)}
     </form>
   );

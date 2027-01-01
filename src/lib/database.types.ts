@@ -39,18 +39,88 @@ isOneToOne: false
                   ]
                 },"class_sessions": {
                   Row: {
-                    "capacity": number,"created_at": string,"duration_minutes": number,"gym_id": string,"id": string,"starts_at": string,"title": string
+                    "cancelled_at": string | null,"capacity": number,"class_type_id": string,"created_at": string,"duration_minutes": number,"edited": boolean,"gym_id": string,"id": string,"instructor_id": string | null,"starts_at": string,"template_date": string | null,"template_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "capacity": number,"created_at"?: string,"duration_minutes": number,"gym_id": string,"id"?: string,"starts_at": string,"title": string
+                    "cancelled_at"?: string | null,"capacity": number,"class_type_id": string,"created_at"?: string,"duration_minutes": number,"edited"?: boolean,"gym_id": string,"id"?: string,"instructor_id"?: string | null,"starts_at": string,"template_date"?: string | null,"template_id"?: string | null
                   }
                   Update: {
-                    "capacity"?: number,"created_at"?: string,"duration_minutes"?: number,"gym_id"?: string,"id"?: string,"starts_at"?: string,"title"?: string
+                    "cancelled_at"?: string | null,"capacity"?: number,"class_type_id"?: string,"created_at"?: string,"duration_minutes"?: number,"edited"?: boolean,"gym_id"?: string,"id"?: string,"instructor_id"?: string | null,"starts_at"?: string,"template_date"?: string | null,"template_id"?: string | null
                   }
                   Relationships: [
                     {
+      foreignKeyName: "class_sessions_class_type_id_gym_id_fkey"
+      columns: ["class_type_id","gym_id"]
+isOneToOne: false
+      referencedRelation: "class_types"
+      referencedColumns: ["id","gym_id"]
+    },{
       foreignKeyName: "class_sessions_gym_id_fkey"
+      columns: ["gym_id"]
+isOneToOne: false
+      referencedRelation: "gyms"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "class_sessions_instructor_id_gym_id_fkey"
+      columns: ["instructor_id","gym_id"]
+isOneToOne: false
+      referencedRelation: "gym_profiles"
+      referencedColumns: ["id","gym_id"]
+    },{
+      foreignKeyName: "class_sessions_template_id_gym_id_fkey"
+      columns: ["template_id","gym_id"]
+isOneToOne: false
+      referencedRelation: "class_templates"
+      referencedColumns: ["id","gym_id"]
+    }
+                  ]
+                },"class_templates": {
+                  Row: {
+                    "capacity": number,"class_type_id": string,"created_at": string,"duration_minutes": number,"gym_id": string,"id": string,"instructor_id": string | null,"start_time": string,"starts_on": string,"stopped_at": string | null,"weekdays": (number)[]
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "capacity": number,"class_type_id": string,"created_at"?: string,"duration_minutes": number,"gym_id": string,"id"?: string,"instructor_id"?: string | null,"start_time": string,"starts_on": string,"stopped_at"?: string | null,"weekdays": (number)[]
+                  }
+                  Update: {
+                    "capacity"?: number,"class_type_id"?: string,"created_at"?: string,"duration_minutes"?: number,"gym_id"?: string,"id"?: string,"instructor_id"?: string | null,"start_time"?: string,"starts_on"?: string,"stopped_at"?: string | null,"weekdays"?: (number)[]
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "class_templates_class_type_id_gym_id_fkey"
+      columns: ["class_type_id","gym_id"]
+isOneToOne: false
+      referencedRelation: "class_types"
+      referencedColumns: ["id","gym_id"]
+    },{
+      foreignKeyName: "class_templates_gym_id_fkey"
+      columns: ["gym_id"]
+isOneToOne: false
+      referencedRelation: "gyms"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "class_templates_instructor_id_gym_id_fkey"
+      columns: ["instructor_id","gym_id"]
+isOneToOne: false
+      referencedRelation: "gym_profiles"
+      referencedColumns: ["id","gym_id"]
+    }
+                  ]
+                },"class_types": {
+                  Row: {
+                    "created_at": string,"gym_id": string,"id": string,"name": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"gym_id": string,"id"?: string,"name": string
+                  }
+                  Update: {
+                    "created_at"?: string,"gym_id"?: string,"id"?: string,"name"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "class_types_gym_id_fkey"
       columns: ["gym_id"]
 isOneToOne: false
       referencedRelation: "gyms"
@@ -140,6 +210,9 @@ isOneToOne: false
 "cancel_booking":
 { Args: { "booking_id": string }; Returns: undefined
                            },
+"cancel_session":
+{ Args: { "confirmed": boolean,"session_id": string }; Returns: undefined
+                           },
 "create_gym":
 { Args: { "name": string,"slug": string,"time_zone": string }; Returns: string
                            },
@@ -147,7 +220,10 @@ isOneToOne: false
 { Args: { "email": string,"gym_id": string,"role": Database["public"]['Enums']["gym_role"] }; Returns: string
                            },
 "create_session":
-{ Args: { "capacity": number,"duration_minutes": number,"gym_id": string,"starts_at": string,"title": string }; Returns: string
+{ Args: { "capacity": number,"class_type": string,"duration_minutes": number,"gym_id": string,"instructor_id": string,"starts_at": string }; Returns: string
+                           },
+"create_template":
+{ Args: { "capacity": number,"class_type": string,"duration_minutes": number,"gym_id": string,"instructor_id": string,"start_time": string,"starts_on": string,"weekdays": (number)[] }; Returns: string
                            },
 "get_gym_page":
 { Args: { "slug": string }; Returns: {
@@ -166,12 +242,18 @@ isOneToOne: false
 { Args: { "name": string,"slug": string }; Returns: undefined
                            },
 "list_sessions":
-{ Args: { "gym_id": string }; Returns: {
-              "booked": number,"capacity": number,"duration_minutes": number,"id": string,"my_booking_id": string,"starts_at": string,"title": string
+{ Args: { "from_date": string,"gym_id": string,"to_date": string }; Returns: {
+              "booked": number,"cancelled": boolean,"capacity": number,"class_type": string,"duration_minutes": number,"id": string,"instructor": string,"instructor_id": string,"my_booking_id": string,"starts_at": string,"weekly": boolean
             }[]
                            },
-"set_session_capacity":
-{ Args: { "capacity": number,"session_id": string }; Returns: undefined
+"stop_template":
+{ Args: { "confirmed": boolean,"template_id": string }; Returns: undefined
+                           },
+"update_session":
+{ Args: { "capacity": number,"class_type": string,"duration_minutes": number,"instructor_id": string,"session_id": string,"starts_at": string }; Returns: undefined
+                           },
+"update_template":
+{ Args: { "capacity": number,"class_type": string,"confirmed": boolean,"duration_minutes": number,"instructor_id": string,"start_time": string,"template_id": string,"weekdays": (number)[] }; Returns: undefined
                            }
           }
           Enums: {

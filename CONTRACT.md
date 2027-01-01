@@ -114,6 +114,8 @@ A simple, cheap platform for independent gyms and studios in Spain to publish cl
 | Sign in with a one-time code sent by email | No passwords to forget or leak | Passwords, social logins |
 | Anyone can join from a gym's page, as a member | No work for the gym. Admins and instructors need an invite. | Invite only |
 | Invites work once, for one email address, for 7 days | A forwarded or old link is useless to others | Open links |
+| A class is named by its type, and weekly classes get their dates eight weeks ahead | One name to fill in, and plans can be limited by it. Members can book well ahead | A separate title for each class, and creating dates without an end |
+| Changing a weekly class leaves dates edited by hand alone, and warns before cancelling bookings | An admin's one-off change is deliberate, and nobody loses a spot by accident | Overwriting every date |
 
 ## Architecture
 

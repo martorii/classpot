@@ -92,12 +92,12 @@ Target dates: Checkpoint A `____`, Checkpoint B `____`, switch `____`
 **Branch:** `step-04-timetable`
 
 **Gated tests**
-- [ ] A Monday and Wednesday 18:00 class creates the right sessions
-- [ ] It stays at 18:00 local time across both clock changes, in mainland Spain and in the Canary Islands
-- [ ] Creating sessions twice makes no duplicates
-- [ ] Changing one date affects only that date
-- [ ] Changing the repeating class updates future dates, but not dates edited by hand
-- [ ] Stopping a class that has future bookings warns the admin first
+- [x] A Monday and Wednesday 18:00 class creates the right sessions
+- [x] It stays at 18:00 local time across both clock changes, in mainland Spain and in the Canary Islands
+- [x] Creating sessions twice makes no duplicates
+- [x] Changing one date affects only that date
+- [x] Changing the repeating class updates future dates, but not dates edited by hand
+- [x] Stopping a class that has future bookings warns the admin first
 
 ### Step 05: Plans and credits, assigned by hand
 **What and why:** Booking now checks what a member is entitled to. Admins assign plans manually, so all the rules can be tested before any real money is involved.

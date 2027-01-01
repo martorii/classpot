@@ -89,3 +89,8 @@ export async function joinGym(db: Db, slug: string, name: string): Promise<Resul
   const { error } = await db.rpc("join_gym", { slug, name });
   return error ? failure(error) : success(null);
 }
+
+/** People who can lead classes. */
+export async function listInstructors(db: Db, gymId: string) {
+  return rows(await db.from("gym_profiles").select("id, name").eq("gym_id", gymId).neq("role", "member").order("name"));
+}

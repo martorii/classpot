@@ -12,7 +12,7 @@ import {
 } from "./helpers";
 
 const bookSql = "select public.book_session($1) as id";
-const capacitySql = "select public.set_session_capacity($1, $2)";
+const capacitySql = "select public.update_session($1, 'Yoga', null, '2100-06-01 18:00', 60, $2)";
 
 const book = async (db: Client, person: string | null, session: string): Promise<string> =>
   (await queryAs(db, person, bookSql, [session])).rows[0].id;
@@ -111,7 +111,7 @@ describe("classes", () => {
   it("can only be added and resized by the gym's own admin", () =>
     inTransaction(async (db) => {
       const [gym, other] = [await createGym(db), await createGym(db)];
-      const create = "select public.create_session($1, 'Spin', '2100-06-01 18:00', 45, 12)";
+      const create = "select public.create_session($1, 'Spin', null, '2100-06-01 18:00', 45, 12)";
       for (const person of [gym.instructor, gym.member, other.admin]) {
         await expect(queryAs(db, person, create, [gym.id])).rejects.toThrow("not_allowed");
         await expect(queryAs(db, person, capacitySql, [gym.session, 20])).rejects.toThrow("not_allowed");
@@ -132,7 +132,7 @@ describe("classes", () => {
   it("use the gym's own clock, in summer and winter, and can't start in the past", () =>
     inTransaction(async (db) => {
       const gym = await createGym(db);
-      const create = "select public.create_session($1, 'Spin', $2, 45, 12) as id";
+      const create = "select public.create_session($1, 'Spin', null, $2, 45, 12) as id";
       for (const [zone, local, utc] of [
         ["Europe/Madrid", "2090-01-10 18:00", "2090-01-10T17:00:00.000Z"],
         ["Atlantic/Canary", "2090-01-10 18:00", "2090-01-10T18:00:00.000Z"],
@@ -154,7 +154,7 @@ describe("classes", () => {
       const [gym, other] = [await createGym(db), await createGym(db)];
       await createSession(db, gym.id, { capacity: 10, startsIn: "-1 minute" });
       const list = async (person: string) =>
-        (await queryAs(db, person, "select * from public.list_sessions($1)", [gym.id])).rows;
+        (await queryAs(db, person, "select * from public.list_sessions($1, current_date - 1, current_date + 2)", [gym.id])).rows;
       expect(await list(gym.member)).toMatchObject([{ id: gym.session, booked: 1, my_booking_id: gym.booking }]);
       expect(await list(gym.instructor)).toMatchObject([{ id: gym.session, booked: 1, my_booking_id: null }]);
       expect(await list(other.admin)).toEqual([]);

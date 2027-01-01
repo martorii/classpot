@@ -150,6 +150,7 @@ article > div {
 }
 
 article h3,
+article h4,
 article p,
 article ul {
   margin: 0;
@@ -171,4 +172,43 @@ details form {
 [role="alert"] {
   margin: 0;
   color: var(--alert);
+}
+
+.week {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+
+article.cancelled h4 {
+  text-decoration: line-through;
+}
+
+fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+fieldset label {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+input[type="checkbox"] {
+  width: auto;
+}
+
+details {
+  margin-bottom: 0.75rem;
+}
+
+summary {
+  cursor: pointer;
 }

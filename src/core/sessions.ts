@@ -10,36 +10,59 @@ type Db = SupabaseClient<Database>;
 /** One class on one date, as the signed-in person sees it. */
 export interface ClassSession {
   id: string;
-  title: string;
+  classType: string;
+  instructorId: string | null;
+  instructor: string | null;
   startsAt: string;
   durationMinutes: number;
   capacity: number;
   booked: number;
   myBookingId: string | null;
+  cancelled: boolean;
+  /** Comes from a weekly class, and hasn't been separated from it. */
+  weekly: boolean;
 }
 
-/** Upcoming classes, soonest first. Empty for anyone who isn't in the gym. */
-export async function listSessions(db: Db, gymId: string): Promise<ClassSession[]> {
-  return rows(await db.rpc("list_sessions", { gym_id: gymId })).map((session) => ({
+/** What an admin chooses for a class, whether weekly or one-off. */
+export interface ClassDetails {
+  /** Created if the gym doesn't have it yet. */
+  classType: string;
+  instructorId: string | null;
+  durationMinutes: number;
+  capacity: number;
+}
+
+/** "startsAt" is the time on the gym's own clock, such as 2027-01-31T18:00. */
+export type SessionDetails = ClassDetails & { startsAt: string };
+
+/**
+ * Classes still to come between two days on the gym's calendar, both included, soonest first.
+ * Empty for anyone who isn't in the gym.
+ */
+export async function listSessions(db: Db, gymId: string, from: string, to: string): Promise<ClassSession[]> {
+  return rows(await db.rpc("list_sessions", { gym_id: gymId, from_date: from, to_date: to })).map((session) => ({
     id: session.id,
-    title: session.title,
+    classType: session.class_type,
+    instructorId: session.instructor_id,
+    instructor: session.instructor,
     startsAt: session.starts_at,
     durationMinutes: session.duration_minutes,
     capacity: session.capacity,
     booked: session.booked,
     myBookingId: session.my_booking_id,
+    cancelled: session.cancelled,
+    weekly: session.weekly,
   }));
 }
 
-/** Who has booked each class, by class ID. Only the gym's admins see everyone. */
-export async function listBookedPeople(db: Db, gymId: string): Promise<Map<string, string[]>> {
+/** Who has booked each of these classes, by class ID. Only the gym's admins see everyone. */
+export async function listBookedPeople(db: Db, sessionIds: string[]): Promise<Map<string, string[]>> {
   const bookings = rows(
     await db
       .from("bookings")
-      .select("session_id, person:gym_profiles!inner(name), session:class_sessions!inner(starts_at)")
-      .eq("gym_id", gymId)
+      .select("session_id, person:gym_profiles!inner(name)")
+      .in("session_id", sessionIds)
       .eq("status", "confirmed")
-      .gt("session.starts_at", new Date().toISOString())
       .order("created_at"),
   );
   const people = new Map<string, string[]>();
@@ -49,23 +72,29 @@ export async function listBookedPeople(db: Db, gymId: string): Promise<Map<strin
   return people;
 }
 
-/** "startsAt" is the time on the gym's own clock, such as 2027-01-31T18:00. Returns the new ID. */
-export async function createSession(
-  db: Db,
-  session: { gymId: string; title: string; startsAt: string; durationMinutes: number; capacity: number },
-): Promise<Result<string>> {
-  const { data, error } = await db.rpc("create_session", {
-    gym_id: session.gymId,
-    title: session.title,
-    starts_at: session.startsAt,
-    duration_minutes: session.durationMinutes,
-    capacity: session.capacity,
-  });
+const sessionParameters = (details: SessionDetails) => ({
+  class_type: details.classType,
+  instructor_id: details.instructorId as string, // the generated types don't know it can be null
+  starts_at: details.startsAt,
+  duration_minutes: details.durationMinutes,
+  capacity: details.capacity,
+});
+
+/** Adds a one-off class. Returns its ID. */
+export async function createSession(db: Db, gymId: string, details: SessionDetails): Promise<Result<string>> {
+  const { data, error } = await db.rpc("create_session", { gym_id: gymId, ...sessionParameters(details) });
   return error ? failure(error) : success(data);
 }
 
-export async function setSessionCapacity(db: Db, sessionId: string, capacity: number): Promise<Result<null>> {
-  const { error } = await db.rpc("set_session_capacity", { session_id: sessionId, capacity });
+/** Changes one date only, even if it belongs to a weekly class. */
+export async function updateSession(db: Db, sessionId: string, details: SessionDetails): Promise<Result<null>> {
+  const { error } = await db.rpc("update_session", { session_id: sessionId, ...sessionParameters(details) });
+  return error ? failure(error) : success(null);
+}
+
+/** Fails with "has_bookings" if people have booked, unless "confirmed". Then their bookings are cancelled too. */
+export async function cancelSession(db: Db, sessionId: string, confirmed: boolean): Promise<Result<null>> {
+  const { error } = await db.rpc("cancel_session", { session_id: sessionId, confirmed });
   return error ? failure(error) : success(null);
 }
 
