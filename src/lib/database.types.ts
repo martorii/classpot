@@ -5,7 +5,33 @@ export type Database = {
   
   "public": {
           Tables: {
-            "bookings": {
+            "alerts": {
+                  Row: {
+                    "attempts": number,"booking_id": string,"created_at": string,"dedupe_key": string,"dropped_at": string | null,"gym_id": string,"id": string,"kind": Database["public"]['Enums']["alert_kind"],"next_attempt_at": string,"sent_at": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "attempts"?: number,"booking_id": string,"created_at"?: string,"dedupe_key": string,"dropped_at"?: string | null,"gym_id": string,"id"?: string,"kind": Database["public"]['Enums']["alert_kind"],"next_attempt_at"?: string,"sent_at"?: string | null
+                  }
+                  Update: {
+                    "attempts"?: number,"booking_id"?: string,"created_at"?: string,"dedupe_key"?: string,"dropped_at"?: string | null,"gym_id"?: string,"id"?: string,"kind"?: Database["public"]['Enums']["alert_kind"],"next_attempt_at"?: string,"sent_at"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "alerts_booking_id_gym_id_fkey"
+      columns: ["booking_id","gym_id"]
+isOneToOne: false
+      referencedRelation: "bookings"
+      referencedColumns: ["id","gym_id"]
+    },{
+      foreignKeyName: "alerts_gym_id_fkey"
+      columns: ["gym_id"]
+isOneToOne: false
+      referencedRelation: "gyms"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"bookings": {
                   Row: {
                     "cancelled_at": string | null,"cancelled_late": boolean,"created_at": string,"credit_period_id": string | null,"entitlement_id": string | null,"gym_id": string,"id": string,"profile_id": string,"session_id": string,"status": Database["public"]['Enums']["booking_status"]
                   }
@@ -349,6 +375,20 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"push_subscriptions": {
+                  Row: {
+                    "auth": string,"created_at": string,"endpoint": string,"id": string,"p256dh": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "auth": string,"created_at"?: string,"endpoint": string,"id"?: string,"p256dh": string,"user_id": string
+                  }
+                  Update: {
+                    "auth"?: string,"created_at"?: string,"endpoint"?: string,"id"?: string,"p256dh"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 }
           }
           Views: {
@@ -376,6 +416,11 @@ isOneToOne: false
 "cancel_session":
 { Args: { "confirmed": boolean,"session_id": string }; Returns: undefined
                            },
+"claim_alerts":
+{ Args: { "max_alerts"?: number }; Returns: {
+              "alert_ids": (string)[],"classes": Json,"email": string,"gym_name": string,"gym_slug": string,"kind": Database["public"]['Enums']["alert_kind"],"locale": string,"subscriptions": Json,"time_zone": string
+            }[]
+                           },
 "create_gym":
 { Args: { "name": string,"slug": string,"time_zone": string }; Returns: string
                            },
@@ -391,8 +436,14 @@ isOneToOne: false
 "create_template":
 { Args: { "capacity": number,"class_type": string,"duration_minutes": number,"gym_id": string,"instructor_id": string,"start_time": string,"starts_on": string,"weekdays": (number)[] }; Returns: string
                            },
+"delete_push_subscription":
+{ Args: { "endpoint": string }; Returns: undefined
+                           },
 "end_entitlement":
 { Args: { "entitlement_id": string }; Returns: undefined
+                           },
+"finish_alerts":
+{ Args: { "alert_ids": (string)[],"delivered": boolean }; Returns: undefined
                            },
 "get_gym_page":
 { Args: { "slug": string }; Returns: {
@@ -420,6 +471,12 @@ isOneToOne: false
               "booked": number,"cancel_by": string,"cancelled": boolean,"capacity": number,"class_type": string,"duration_minutes": number,"id": string,"instructor": string,"instructor_id": string,"my_booking_id": string,"my_booking_used_credit": boolean,"starts_at": string,"weekly": boolean
             }[]
                            },
+"remove_push_subscription":
+{ Args: { "endpoint": string }; Returns: undefined
+                           },
+"save_push_subscription":
+{ Args: { "auth": string,"endpoint": string,"p256dh": string }; Returns: undefined
+                           },
 "set_cancellation_hours":
 { Args: { "gym_id": string,"hours": number }; Returns: undefined
                            },
@@ -434,7 +491,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "allowance_period": "week"|"month","booking_status": "confirmed"|"cancelled","credit_reason": "added"|"used"|"returned"|"expired"|"adjusted","gym_role": "member"|"instructor"|"admin","product_kind": "unlimited"|"limited"|"pack"
+            "alert_kind": "booked"|"changed"|"cancelled"|"reminder","allowance_period": "week"|"month","booking_status": "confirmed"|"cancelled","credit_reason": "added"|"used"|"returned"|"expired"|"adjusted","gym_role": "member"|"instructor"|"admin","product_kind": "unlimited"|"limited"|"pack"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -550,7 +607,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "allowance_period": ["week", "month"],"booking_status": ["confirmed", "cancelled"],"credit_reason": ["added", "used", "returned", "expired", "adjusted"],"gym_role": ["member", "instructor", "admin"],"product_kind": ["unlimited", "limited", "pack"]
+            "alert_kind": ["booked", "changed", "cancelled", "reminder"],"allowance_period": ["week", "month"],"booking_status": ["confirmed", "cancelled"],"credit_reason": ["added", "used", "returned", "expired", "adjusted"],"gym_role": ["member", "instructor", "admin"],"product_kind": ["unlimited", "limited", "pack"]
           }
         }
 } as const

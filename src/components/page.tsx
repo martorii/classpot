@@ -1,8 +1,8 @@
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
-import { signOutAction } from "@/app/[locale]/actions";
 import { Link } from "@/i18n/navigation";
 import { LanguageSwitcher } from "./language-switcher";
+import { SignOutButton } from "./phone-alerts";
 
 /** The frame every page shares. */
 export function Page({ children, signedIn = false }: { children: ReactNode; signedIn?: boolean }) {
@@ -12,11 +12,7 @@ export function Page({ children, signedIn = false }: { children: ReactNode; sign
       <header>
         <Link href={signedIn ? "/gyms" : "/"}>Classpot</Link>
         <LanguageSwitcher />
-        {signedIn && (
-          <form action={signOutAction}>
-            <button>{t("signOut")}</button>
-          </form>
-        )}
+        {signedIn && <SignOutButton label={t("signOut")} />}
       </header>
       <main>{children}</main>
     </>

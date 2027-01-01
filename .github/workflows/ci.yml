@@ -47,5 +47,11 @@ jobs:
           key=$(pnpm --silent supabase status -o json | jq -r .PUBLISHABLE_KEY)
           echo "SUPABASE_URL=http://127.0.0.1:54321" >> .env.local
           echo "SUPABASE_PUBLISHABLE_KEY=$key" >> .env.local
+          echo "SUPABASE_SECRET_KEY=$(pnpm --silent supabase status -o json | jq -r .SECRET_KEY)" >> .env.local
+          echo "ALERTS_SECRET=$(openssl rand -hex 16)" >> .env.local
+          echo "MAILPIT_URL=http://127.0.0.1:54324" >> .env.local
+          # A throwaway pair, so that the phone alerts button is shown.
+          pnpm --silent exec web-push generate-vapid-keys --json |
+            jq -r '"VAPID_PUBLIC_KEY=\(.publicKey)\nVAPID_PRIVATE_KEY=\(.privateKey)"' >> .env.local
       - run: pnpm build
       - run: pnpm test:e2e

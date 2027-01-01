@@ -1,12 +1,15 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { hasLocale } from "next-intl";
 import { getLocale } from "next-intl/server";
-import { safeNextPath, sendSignInCode, verifySignInCode } from "@/core/auth";
+import { deletePushSubscription, savePushSubscription, type PushSubscriptionData } from "@/core/alerts";
+import { rememberLanguage, safeNextPath, sendSignInCode, verifySignInCode } from "@/core/auth";
 import { acceptInvite, createGym, createInvite, joinGym, setCancellationHours, type InviteRole } from "@/core/gyms";
 import type { ErrorCode, Result } from "@/core/result";
 import { bookSession, cancelBooking, cancelSession, createSession, updateSession } from "@/core/sessions";
 import { adjustCredits, archiveProduct, assignProduct, createProduct, endEntitlement, type NewProduct } from "@/core/plans";
+import { routing } from "@/i18n/routing";
 import { createTemplate, stopTemplate, updateTemplate } from "@/core/templates";
 import { redirect } from "@/i18n/navigation";
 import { createPublicClient, createRequestClient } from "@/lib/supabase";
@@ -46,6 +49,25 @@ export async function signOutAction() {
   const db = await createRequestClient();
   await db.auth.signOut({ scope: "local" });
   redirect({ href: "/", locale: await getLocale() });
+}
+
+/** For emails and alerts, which are written in the language the person last chose. */
+export async function rememberLanguageAction(locale: string) {
+  if (!hasLocale(routing.locales, locale)) return;
+  const db = await createRequestClient();
+  const { data } = await db.auth.getClaims();
+  if (data) await rememberLanguage(db, locale);
+}
+
+export async function savePhoneAlertsAction(subscription: PushSubscriptionData): Promise<boolean> {
+  const db = await createRequestClient();
+  const saved = await savePushSubscription(db, subscription);
+  if (saved.ok) await rememberLanguage(db, await getLocale());
+  return saved.ok;
+}
+
+export async function removePhoneAlertsAction(endpoint: string) {
+  await deletePushSubscription(await createRequestClient(), endpoint);
 }
 
 export async function createGymAction(_: FormState, form: FormData): Promise<FormState> {

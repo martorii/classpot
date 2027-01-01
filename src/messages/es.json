@@ -212,5 +212,38 @@
     "adjusted": "Corrección",
     "staff": "Reserva cualquier clase sin necesitar un plan.",
     "lost": "Cancelada fuera de plazo"
+  },
+  "Alerts": {
+    "subject": "{gym}: {title}",
+    "class": "{name}, {time}",
+    "classWith": "{name}, {time}, con {instructor}",
+    "more": "y {count} más",
+    "link": "Ver tus reservas: {url}",
+    "booked": {
+      "one": "Reserva confirmada",
+      "many": "{count} reservas confirmadas"
+    },
+    "changed": {
+      "one": "Cambio en tu clase",
+      "many": "Cambios en {count} clases"
+    },
+    "cancelled": {
+      "one": "Clase cancelada",
+      "many": "{count} clases canceladas"
+    },
+    "reminder": {
+      "one": "Tu clase es pronto",
+      "many": "Tienes {count} clases pronto"
+    }
+  },
+  "PhoneAlerts": {
+    "title": "Avisos en el móvil",
+    "on": "Los avisos están activados en este dispositivo.",
+    "off": "Te avisamos de tus reservas por correo. Activa los avisos para recibirlos aquí.",
+    "turnOn": "Activar avisos",
+    "turnOff": "Desactivar avisos",
+    "blocked": "Este dispositivo bloquea los avisos de Classpot. Permítelos en sus ajustes. Mientras tanto, te escribimos por correo.",
+    "iphone": "Para recibir avisos en un iPhone o iPad, pulsa Compartir y luego «Añadir a pantalla de inicio», y abre Classpot desde allí. Mientras tanto, te escribimos por correo.",
+    "failed": "No se han podido activar los avisos. Inténtalo de nuevo."
   }
 }

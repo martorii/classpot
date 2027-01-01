@@ -56,6 +56,7 @@ A simple, cheap platform for independent gyms and studios in Spain to publish cl
 
 ### Alerts and calendar
 - Phone alerts through the installable web app, with email as fallback.
+- Members are told when they book, when the gym moves or cancels a class, and a day before it. Someone who books less than a day ahead gets no reminder. **(default)**
 - A personal calendar feed members subscribe to once. It follows changes and cancellations.
 
 ### Languages
@@ -121,6 +122,7 @@ A simple, cheap platform for independent gyms and studios in Spain to publish cl
 | A plan's weeks and months count from its first day | Fair to someone who joins mid-month, and matches how memberships renew | Calendar weeks and months |
 | Admins and instructors book without a plan, but take up a spot | Staff usually train for free | Giving each of them a plan |
 | A new gym's cancellation deadline is 4 hours. The gym's admin can change it, which also affects existing bookings | One simple rule at any moment, and it follows a class that is moved | Fixing the deadline when each booking is made |
+| The database queues each alert with the change that caused it, and the app sends them | Nothing is lost if sending fails, and there's no extra service to pay for | An outside queue service, sending while the person waits |
 | Plans and packs can't be edited, only archived | Nobody's plan changes without them knowing | Editing what people already have |
 
 ## Architecture

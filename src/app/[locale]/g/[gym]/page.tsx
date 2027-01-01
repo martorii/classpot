@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { ActionForm } from "@/components/action-form";
 import { BookingControls, WeekTimetable } from "@/components/class-list";
 import { Page } from "@/components/page";
+import { PhoneAlerts } from "@/components/phone-alerts";
 import { HeldPlan } from "@/components/plan";
 import { addDays, localDay, parseDay, startOfWeek } from "@/core/dates";
 import { getGymName, listMyProfiles } from "@/core/gyms";
@@ -70,6 +71,7 @@ export default async function GymPage({ params, searchParams }: PageProps<"/[loc
           ))}
         </section>
       )}
+      {mine && process.env.VAPID_PUBLIC_KEY && <PhoneAlerts publicKey={process.env.VAPID_PUBLIC_KEY} />}
       {others.length > 0 && (
         <nav aria-label={t("otherGyms")}>
           <h2>{t("otherGyms")}</h2>
