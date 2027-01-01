@@ -212,5 +212,38 @@
     "adjusted": "Correction",
     "staff": "Can book any class without a plan.",
     "lost": "Cancelled too late"
+  },
+  "Alerts": {
+    "subject": "{gym}: {title}",
+    "class": "{name}, {time}",
+    "classWith": "{name}, {time}, with {instructor}",
+    "more": "and {count} more",
+    "link": "See your bookings: {url}",
+    "booked": {
+      "one": "Booking confirmed",
+      "many": "{count} bookings confirmed"
+    },
+    "changed": {
+      "one": "Class changed",
+      "many": "{count} classes changed"
+    },
+    "cancelled": {
+      "one": "Class cancelled",
+      "many": "{count} classes cancelled"
+    },
+    "reminder": {
+      "one": "Your class is coming up",
+      "many": "{count} classes are coming up"
+    }
+  },
+  "PhoneAlerts": {
+    "title": "Phone alerts",
+    "on": "Phone alerts are on for this device.",
+    "off": "We email you about your bookings. Turn on phone alerts to get them here instead.",
+    "turnOn": "Turn on phone alerts",
+    "turnOff": "Turn off phone alerts",
+    "blocked": "This device is blocking alerts from Classpot. Allow them in its settings. Until then, we email you.",
+    "iphone": "To get alerts on an iPhone or iPad, tap Share, then \"Add to Home Screen\", and open Classpot from there. Until then, we email you.",
+    "failed": "Phone alerts couldn't be turned on. Please try again."
   }
 }

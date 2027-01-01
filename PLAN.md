@@ -130,11 +130,12 @@ Target dates: Checkpoint A `____`, Checkpoint B `____`, switch `____`
 **Branch:** `step-07-alerts`
 
 **Gated tests**
-- [ ] Booking confirmations, changes, gym cancellations and reminders are each sent once, in the member's language
-- [ ] A failed alert is retried without sending duplicates
-- [ ] Members without phone alerts receive an email instead
-- [ ] Expired phone subscriptions are removed
-- [ ] Manual check: an alert arrives on a real iPhone (added to the Home Screen) and a real Android phone
+- [x] Booking confirmations, changes, gym cancellations and reminders are each sent once, in the member's language
+- [x] A failed alert is retried without sending duplicates
+- [x] Members without phone alerts receive an email instead
+- [x] Expired phone subscriptions are removed
+
+The check on real phones moved to Checkpoint A, because nobody can sign in on the live site until the web domain and email service are set up.
 
 ### Step 08: Waitlist
 **What and why:** Join a full class, get alerted, claim the spot first. Before starting, decide whether people outside the waitlist can take an opened spot (see `CONTRACT.md`).
@@ -173,6 +174,8 @@ Target dates: Checkpoint A `____`, Checkpoint B `____`, switch `____`
 - [ ] Manual check: it works in Google Calendar, Apple Calendar and Outlook
 
 ### Checkpoint A: the gym tries booking
+- [ ] Alerts are set up on the live site (see "Setting up alerts" in `README.md`)
+- [ ] Manual check: an alert arrives on a real iPhone (added to the Home Screen) and a real Android phone
 - [ ] The gym's real timetable is loaded
 - [ ] An admin, an instructor and at least five members have used it for two weeks
 - [ ] Their feedback is sorted into: fix now, v1, or later

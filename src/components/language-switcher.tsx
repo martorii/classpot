@@ -1,6 +1,7 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
+import { rememberLanguageAction } from "@/app/[locale]/actions";
 import { Link, usePathname } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 
@@ -19,6 +20,7 @@ export function LanguageSwitcher() {
           locale={locale}
           lang={locale}
           aria-current={locale === current ? "page" : undefined}
+          onClick={() => void rememberLanguageAction(locale)}
         >
           {languageNames[locale]}
         </Link>

@@ -33,6 +33,7 @@ const newRow: Record<string, (gym: GymFixture, userId: string) => Record<string,
     duration_minutes: 60,
     capacity: 10,
   }),
+  alerts: (gym) => ({ gym_id: gym.id, booking_id: gym.booking, kind: "booked", dedupe_key: randomUUID() }),
   class_types: (gym) => ({ gym_id: gym.id, name: "Fake" }),
   class_templates: (gym) => ({
     gym_id: gym.id,

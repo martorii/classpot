@@ -21,10 +21,14 @@ export async function sendSignInCode(db: Db, email: string, locale: string): Pro
 export async function verifySignInCode(db: Db, email: string, code: string, locale: string): Promise<Result<null>> {
   const { data, error } = await db.auth.verifyOtp({ email, token: code, type: "email" });
   if (error) return authFailure(error);
-  if (data.user && data.user.user_metadata.locale !== locale) {
-    await db.auth.updateUser({ data: { locale } });
-  }
+  if (data.user && data.user.user_metadata.locale !== locale) await rememberLanguage(db, locale);
   return success(null);
+}
+
+/** Stored with the login, for emails and alerts. */
+export async function rememberLanguage(db: Db, locale: string): Promise<void> {
+  const { error } = await db.auth.updateUser({ data: { locale } });
+  if (error) console.error("Could not remember the language:", error.message);
 }
 
 /** Where to go after signing in. Only plain paths inside the app, so a link can't send people elsewhere. */

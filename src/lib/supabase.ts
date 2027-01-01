@@ -16,6 +16,13 @@ export function createPublicClient() {
   return createClient<Database>(...credentials(), { auth: { persistSession: false, autoRefreshToken: false } });
 }
 
+/** Sees and does everything. Only for background jobs, never for anything a person asks for. */
+export function createServiceClient() {
+  return createClient<Database>(required("SUPABASE_URL"), required("SUPABASE_SECRET_KEY"), {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+}
+
 /** Acts as the person the access token belongs to. For apps that call the API. */
 export function createTokenClient(token: string) {
   return createClient<Database>(...credentials(), {
