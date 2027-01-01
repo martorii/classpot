@@ -5,23 +5,18 @@ import type { Client } from "pg";
 import { beforeEach, describe, expect, it } from "vitest";
 import { sendDueAlerts, type AlertTransports, type DueAlert, type PushSubscriptionData } from "@/core/alerts";
 import type { Database } from "@/lib/database.types";
-import { addMember, connect, inTransaction, queryAs as queryInTransaction, withSavedGym, type GymFixture } from "./helpers";
+import {
+  addMember,
+  connect,
+  inTransaction,
+  queryAs as queryInTransaction,
+  saveAs as queryAs,
+  withSavedGym,
+  type GymFixture,
+} from "./helpers";
 
 const status = JSON.parse(execSync("pnpm --silent supabase status -o json", { encoding: "utf8" }));
 const service = createClient<Database>(status.API_URL, status.SECRET_KEY, { auth: { persistSession: false } });
-
-/** Like queryAs, and saves the change so that the sender can see it. */
-async function queryAs(db: Client, userId: string | null, sql: string, values: unknown[] = []) {
-  await db.query("begin");
-  try {
-    const result = await queryInTransaction(db, userId, sql, values);
-    await db.query("commit");
-    return result;
-  } catch (error) {
-    await db.query("rollback");
-    throw error;
-  }
-}
 
 beforeEach(async () => {
   // The sender takes whatever is due, so nothing may be left over from elsewhere.

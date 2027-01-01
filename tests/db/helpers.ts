@@ -44,6 +44,19 @@ export async function queryAs(db: Client, userId: string | null, sql: string, va
   }
 }
 
+/** Like queryAs, and saves the change so that other connections can see it. */
+export async function saveAs(db: Client, userId: string | null, sql: string, values: unknown[] = []) {
+  await db.query("begin");
+  try {
+    const result = await queryAs(db, userId, sql, values);
+    await db.query("commit");
+    return result;
+  } catch (error) {
+    await db.query("rollback");
+    throw error;
+  }
+}
+
 export interface GymFixture {
   id: string;
   slug: string;
@@ -63,7 +76,7 @@ export interface GymFixture {
 }
 
 /**
- * A gym with one person in each role, one open invite, one class, one booking and one weekly class.
+ * A gym with one person in each role, one open invite, one class, one booking, one place on a waitlist and one weekly class.
  * Everyone has an unlimited plan, and the member also has a pack with 5 credits for Yoga.
  */
 export async function createGym(db: Client): Promise<GymFixture> {
@@ -94,6 +107,11 @@ export async function createGym(db: Client): Promise<GymFixture> {
     `insert into public.bookings (gym_id, session_id, profile_id)
      select gym_id, $1, id from public.gym_profiles where gym_id = $2 and user_id = $3 returning id`,
     [session, id, people.member],
+  );
+  await db.query(
+    `insert into public.waitlist_entries (gym_id, session_id, profile_id)
+     select gym_id, $1, id from public.gym_profiles where gym_id = $2 and user_id = $3`,
+    [session, id, people.instructor],
   );
   const { rows: types } = await db.query("select id from public.class_types where gym_id = $1", [id]);
   // Far in the future, so that it creates no dates yet.

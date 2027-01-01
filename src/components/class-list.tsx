@@ -1,6 +1,6 @@
 import { useFormatter, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
-import { bookAction, cancelBookingAction } from "@/app/[locale]/actions";
+import { bookAction, cancelBookingAction, joinWaitlistAction, leaveWaitlistAction } from "@/app/[locale]/actions";
 import { addDays, dayToDate, localDay } from "@/core/dates";
 import type { ClassSession } from "@/core/sessions";
 import { Link } from "@/i18n/navigation";
@@ -110,7 +110,24 @@ export function BookingControls({ session, timeZone, now, usesCredits }: Booking
       </>
     );
   }
-  if (spotsLeft <= 0) return <p>{t("full")}</p>;
+  const leave = session.onWaitlist && (
+    <ActionForm key="leave" action={leaveWaitlistAction} submitLabel={t("leaveWaitlist")} quiet>
+      <input type="hidden" name="sessionId" value={session.id} />
+    </ActionForm>
+  );
+  if (spotsLeft <= 0) {
+    return (
+      <>
+        <p>{t("full")}</p>
+        {session.onWaitlist && <p>{t("waiting")}</p>}
+        {leave || (
+          <ActionForm key="join" action={joinWaitlistAction} submitLabel={t("joinWaitlist")} quiet>
+            <input type="hidden" name="sessionId" value={session.id} />
+          </ActionForm>
+        )}
+      </>
+    );
+  }
   return (
     <>
       <p>{t("spots", { count: spotsLeft })}</p>
@@ -118,6 +135,7 @@ export function BookingControls({ session, timeZone, now, usesCredits }: Booking
       <ActionForm key="book" action={bookAction} submitLabel={t("book")}>
         <input type="hidden" name="sessionId" value={session.id} />
       </ActionForm>
+      {leave}
     </>
   );
 }

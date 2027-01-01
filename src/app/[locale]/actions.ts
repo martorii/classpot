@@ -7,7 +7,15 @@ import { deletePushSubscription, savePushSubscription, type PushSubscriptionData
 import { rememberLanguage, safeNextPath, sendSignInCode, verifySignInCode } from "@/core/auth";
 import { acceptInvite, createGym, createInvite, joinGym, setCancellationHours, type InviteRole } from "@/core/gyms";
 import type { ErrorCode, Result } from "@/core/result";
-import { bookSession, cancelBooking, cancelSession, createSession, updateSession } from "@/core/sessions";
+import {
+  bookSession,
+  cancelBooking,
+  cancelSession,
+  createSession,
+  joinWaitlist,
+  leaveWaitlist,
+  updateSession,
+} from "@/core/sessions";
 import { adjustCredits, archiveProduct, assignProduct, createProduct, endEntitlement, type NewProduct } from "@/core/plans";
 import { routing } from "@/i18n/routing";
 import { createTemplate, stopTemplate, updateTemplate } from "@/core/templates";
@@ -174,6 +182,14 @@ export async function stopTemplateAction(_: FormState, form: FormData): Promise<
 
 export async function bookAction(_: FormState, form: FormData): Promise<FormState> {
   return finishGymChange(await bookSession(await createRequestClient(), text(form, "sessionId")));
+}
+
+export async function joinWaitlistAction(_: FormState, form: FormData): Promise<FormState> {
+  return finishGymChange(await joinWaitlist(await createRequestClient(), text(form, "sessionId")));
+}
+
+export async function leaveWaitlistAction(_: FormState, form: FormData): Promise<FormState> {
+  return finishGymChange(await leaveWaitlist(await createRequestClient(), text(form, "sessionId")));
 }
 
 export async function cancelBookingAction(_: FormState, form: FormData): Promise<FormState> {

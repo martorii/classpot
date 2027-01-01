@@ -110,7 +110,8 @@
     "no_credits": "No te quedan clases en tu plan para esa fecha.",
     "product_not_found": "Ese plan ya no está disponible.",
     "not_enough_credits": "No quedan tantas clases.",
-    "late_cancellation": "Ya ha pasado el plazo para cancelar, así que perderás esta clase de tu plan. ¿Quieres continuar?"
+    "late_cancellation": "Ya ha pasado el plazo para cancelar, así que perderás esta clase de tu plan. ¿Quieres continuar?",
+    "spot_available": "Hay una plaza libre, así que ya puedes reservarla."
   },
   "Classes": {
     "title": "Horario",
@@ -128,7 +129,10 @@
     "weekOf": "Semana del {day}",
     "cancelBy": "Cancela antes del {time} y recuperas la clase.",
     "lateToCancel": "Ya no estás a tiempo de recuperar la clase si cancelas.",
-    "lateToBook": "Si reservas y luego cancelas, pierdes la clase."
+    "lateToBook": "Si reservas y luego cancelas, pierdes la clase.",
+    "joinWaitlist": "Apuntarme a la lista de espera",
+    "leaveWaitlist": "Salir de la lista de espera",
+    "waiting": "Estás en la lista de espera. Te avisaremos si queda una plaza libre."
   },
   "AdminClasses": {
     "title": "Clases",
@@ -234,6 +238,11 @@
     "reminder": {
       "one": "Tu clase es pronto",
       "many": "Tienes {count} clases pronto"
+    },
+    "firstToBook": "La plaza es para quien la reserve primero.",
+    "spot": {
+      "one": "Hay una plaza libre",
+      "many": "Hay plazas libres en {count} clases"
     }
   },
   "PhoneAlerts": {

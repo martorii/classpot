@@ -25,6 +25,8 @@ export interface ClassSession {
   cancelled: boolean;
   /** Comes from a weekly class, and hasn't been separated from it. */
   weekly: boolean;
+  /** They will be alerted if a spot opens. */
+  onWaitlist: boolean;
 }
 
 /** What an admin chooses for a class, whether weekly or one-off. */
@@ -58,6 +60,7 @@ export async function listSessions(db: Db, gymId: string, from: string, to: stri
     cancelBy: session.cancel_by,
     cancelled: session.cancelled,
     weekly: session.weekly,
+    onWaitlist: session.on_waitlist,
   }));
 }
 
@@ -116,5 +119,16 @@ export async function bookSession(db: Db, sessionId: string): Promise<Result<str
  */
 export async function cancelBooking(db: Db, bookingId: string, acceptLate: boolean): Promise<Result<null>> {
   const { error } = await db.rpc("cancel_booking", { booking_id: bookingId, accept_late: acceptLate });
+  return error ? failure(error) : success(null);
+}
+
+/** For a full class. Alerts the person when a spot opens, without holding it for them. */
+export async function joinWaitlist(db: Db, sessionId: string): Promise<Result<null>> {
+  const { error } = await db.rpc("join_waitlist", { session_id: sessionId });
+  return error ? failure(error) : success(null);
+}
+
+export async function leaveWaitlist(db: Db, sessionId: string): Promise<Result<null>> {
+  const { error } = await db.rpc("leave_waitlist", { session_id: sessionId });
   return error ? failure(error) : success(null);
 }

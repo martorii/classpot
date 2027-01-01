@@ -25,6 +25,7 @@ export function writeAlert(alert: DueAlert, appUrl: string): AlertMessage {
     return instructor ? t("classWith", { ...values, instructor }) : t("class", values);
   });
   if (alert.classes.length > listed) lines.push(t("more", { count: alert.classes.length - listed }));
+  if (alert.kind === "spot") lines.push(t("firstToBook"));
   const count = alert.classes.length;
   const title = count === 1 ? t(`${alert.kind}.one`) : t(`${alert.kind}.many`, { count });
   const url = `${appUrl}/${locale}/g/${alert.gymSlug}`;

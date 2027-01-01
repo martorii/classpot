@@ -7,14 +7,14 @@ export type Database = {
           Tables: {
             "alerts": {
                   Row: {
-                    "attempts": number,"booking_id": string,"created_at": string,"dedupe_key": string,"dropped_at": string | null,"gym_id": string,"id": string,"kind": Database["public"]['Enums']["alert_kind"],"next_attempt_at": string,"sent_at": string | null
+                    "attempts": number,"booking_id": string | null,"created_at": string,"dedupe_key": string,"dropped_at": string | null,"gym_id": string,"id": string,"kind": Database["public"]['Enums']["alert_kind"],"next_attempt_at": string,"sent_at": string | null,"waitlist_entry_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "attempts"?: number,"booking_id": string,"created_at"?: string,"dedupe_key": string,"dropped_at"?: string | null,"gym_id": string,"id"?: string,"kind": Database["public"]['Enums']["alert_kind"],"next_attempt_at"?: string,"sent_at"?: string | null
+                    "attempts"?: number,"booking_id"?: string | null,"created_at"?: string,"dedupe_key": string,"dropped_at"?: string | null,"gym_id": string,"id"?: string,"kind": Database["public"]['Enums']["alert_kind"],"next_attempt_at"?: string,"sent_at"?: string | null,"waitlist_entry_id"?: string | null
                   }
                   Update: {
-                    "attempts"?: number,"booking_id"?: string,"created_at"?: string,"dedupe_key"?: string,"dropped_at"?: string | null,"gym_id"?: string,"id"?: string,"kind"?: Database["public"]['Enums']["alert_kind"],"next_attempt_at"?: string,"sent_at"?: string | null
+                    "attempts"?: number,"booking_id"?: string | null,"created_at"?: string,"dedupe_key"?: string,"dropped_at"?: string | null,"gym_id"?: string,"id"?: string,"kind"?: Database["public"]['Enums']["alert_kind"],"next_attempt_at"?: string,"sent_at"?: string | null,"waitlist_entry_id"?: string | null
                   }
                   Relationships: [
                     {
@@ -29,6 +29,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "gyms"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "alerts_waitlist_entry_id_gym_id_fkey"
+      columns: ["waitlist_entry_id","gym_id"]
+isOneToOne: false
+      referencedRelation: "waitlist_entries"
+      referencedColumns: ["id","gym_id"]
     }
                   ]
                 },"bookings": {
@@ -389,6 +395,38 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"waitlist_entries": {
+                  Row: {
+                    "created_at": string,"gym_id": string,"id": string,"profile_id": string,"session_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"gym_id": string,"id"?: string,"profile_id": string,"session_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"gym_id"?: string,"id"?: string,"profile_id"?: string,"session_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "waitlist_entries_gym_id_fkey"
+      columns: ["gym_id"]
+isOneToOne: false
+      referencedRelation: "gyms"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "waitlist_entries_profile_id_gym_id_fkey"
+      columns: ["profile_id","gym_id"]
+isOneToOne: false
+      referencedRelation: "gym_profiles"
+      referencedColumns: ["id","gym_id"]
+    },{
+      foreignKeyName: "waitlist_entries_session_id_gym_id_fkey"
+      columns: ["session_id","gym_id"]
+isOneToOne: false
+      referencedRelation: "class_sessions"
+      referencedColumns: ["id","gym_id"]
+    }
+                  ]
                 }
           }
           Views: {
@@ -461,6 +499,12 @@ isOneToOne: false
 "join_gym":
 { Args: { "name": string,"slug": string }; Returns: undefined
                            },
+"join_waitlist":
+{ Args: { "session_id": string }; Returns: undefined
+                           },
+"leave_waitlist":
+{ Args: { "session_id": string }; Returns: undefined
+                           },
 "list_entitlements":
 { Args: { "profile_id": string }; Returns: {
               "class_types": (string)[],"classes": number,"ends_on": string,"id": string,"kind": Database["public"]['Enums']["product_kind"],"name": string,"period": Database["public"]['Enums']["allowance_period"],"period_ends_on": string,"remaining": number,"starts_on": string
@@ -468,7 +512,7 @@ isOneToOne: false
                            },
 "list_sessions":
 { Args: { "from_date": string,"gym_id": string,"to_date": string }; Returns: {
-              "booked": number,"cancel_by": string,"cancelled": boolean,"capacity": number,"class_type": string,"duration_minutes": number,"id": string,"instructor": string,"instructor_id": string,"my_booking_id": string,"my_booking_used_credit": boolean,"starts_at": string,"weekly": boolean
+              "booked": number,"cancel_by": string,"cancelled": boolean,"capacity": number,"class_type": string,"duration_minutes": number,"id": string,"instructor": string,"instructor_id": string,"my_booking_id": string,"my_booking_used_credit": boolean,"on_waitlist": boolean,"starts_at": string,"weekly": boolean
             }[]
                            },
 "remove_push_subscription":
@@ -491,7 +535,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "alert_kind": "booked"|"changed"|"cancelled"|"reminder","allowance_period": "week"|"month","booking_status": "confirmed"|"cancelled","credit_reason": "added"|"used"|"returned"|"expired"|"adjusted","gym_role": "member"|"instructor"|"admin","product_kind": "unlimited"|"limited"|"pack"
+            "alert_kind": "booked"|"changed"|"cancelled"|"reminder"|"spot","allowance_period": "week"|"month","booking_status": "confirmed"|"cancelled","credit_reason": "added"|"used"|"returned"|"expired"|"adjusted","gym_role": "member"|"instructor"|"admin","product_kind": "unlimited"|"limited"|"pack"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -607,7 +651,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "alert_kind": ["booked", "changed", "cancelled", "reminder"],"allowance_period": ["week", "month"],"booking_status": ["confirmed", "cancelled"],"credit_reason": ["added", "used", "returned", "expired", "adjusted"],"gym_role": ["member", "instructor", "admin"],"product_kind": ["unlimited", "limited", "pack"]
+            "alert_kind": ["booked", "changed", "cancelled", "reminder", "spot"],"allowance_period": ["week", "month"],"booking_status": ["confirmed", "cancelled"],"credit_reason": ["added", "used", "returned", "expired", "adjusted"],"gym_role": ["member", "instructor", "admin"],"product_kind": ["unlimited", "limited", "pack"]
           }
         }
 } as const

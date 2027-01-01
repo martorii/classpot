@@ -34,6 +34,7 @@ const newRow: Record<string, (gym: GymFixture, userId: string) => Record<string,
     capacity: 10,
   }),
   alerts: (gym) => ({ gym_id: gym.id, booking_id: gym.booking, kind: "booked", dedupe_key: randomUUID() }),
+  waitlist_entries: (gym) => ({ gym_id: gym.id, session_id: gym.session, profile_id: gym.adminProfile }),
   class_types: (gym) => ({ gym_id: gym.id, name: "Fake" }),
   class_templates: (gym) => ({
     gym_id: gym.id,
@@ -107,6 +108,9 @@ describe("a gym's data", () => {
       expect(await count(gym.admin, "bookings")).toBe(1);
       expect(await count(gym.member, "bookings")).toBe(1);
       expect(await count(gym.instructor, "bookings")).toBe(0);
+      expect(await count(gym.admin, "waitlist_entries")).toBe(1);
+      expect(await count(gym.instructor, "waitlist_entries")).toBe(1);
+      expect(await count(gym.member, "waitlist_entries")).toBe(0);
       // Everyone has an unlimited plan, and the member also has a pack.
       expect(await count(gym.admin, "entitlements")).toBe(4);
       expect(await count(gym.member, "entitlements")).toBe(2);

@@ -28,7 +28,8 @@ A simple, cheap platform for independent gyms and studios in Spain to publish cl
 - If the gym cancels a class, credits always come back and drop-ins are refunded. **(default, confirmed in the recap)**
 
 ### Waitlist
-- When a spot opens, everyone waiting is alerted and the first to claim gets it. Nobody is added automatically.
+- When a spot opens, everyone waiting is alerted. Nobody is added automatically.
+- The waitlist only alerts. The open spot goes to whoever books it first, on the waitlist or not.
 - Joining a waitlist requires a valid plan or credit. Drop-in customers cannot join.
 
 ### What members can buy
@@ -105,6 +106,7 @@ A simple, cheap platform for independent gyms and studios in Spain to publish cl
 | Gym invoices with its own tool | Should keep us out of Spain's invoicing-software rules | Certified invoicing service, issuing invoices ourselves |
 | Late cancel or no-show loses the credit | Simple and well understood | Strikes, fees, no penalty |
 | Waitlist is first to claim | Nobody is added by surprise and loses a credit | Automatic adding, timed offers, a mix |
+| A spot that opens can be booked by anyone who can book the class | Simple, and a spot never goes unused while someone wants it | Keeping it for people on the waitlist |
 | Waitlist needs a plan or credit | Avoids payment races for the same spot | Holding the spot, first to finish paying |
 | Web now, native in v2 | One codebase first, with a backend ready for apps | Native from day one, email-only website |
 | One login, separate gym profiles | Suits native apps and keeps gym data apart | Account per gym, one shared profile |
@@ -200,5 +202,4 @@ The tax adviser's answer is still required before step 11.
 ### Decide before building that step
 | Question | Suggested answer |
 |---|---|
-| Can someone who isn't on the waitlist take a spot that opens? | Undecided. Needed by step 08. |
 | Claiming a spot after the cancellation deadline | Allowed, with a clear warning that it can't be cancelled for free |
