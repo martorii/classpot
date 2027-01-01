@@ -81,6 +81,20 @@ isOneToOne: false
       referencedColumns: ["id","gym_id"]
     }
                   ]
+                },"calendar_tokens": {
+                  Row: {
+                    "created_at": string,"token": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"token": string,"user_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"token"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"class_sessions": {
                   Row: {
                     "cancelled_at": string | null,"capacity": number,"class_type_id": string,"created_at": string,"duration_minutes": number,"edited": boolean,"gym_id": string,"id": string,"instructor_id": string | null,"starts_at": string,"template_date": string | null,"template_id": string | null
@@ -448,6 +462,9 @@ isOneToOne: false
 "book_session":
 { Args: { "session_id": string }; Returns: string
                            },
+"calendar_feed":
+{ Args: { "token": string }; Returns: Json
+                           },
 "cancel_booking":
 { Args: { "accept_late"?: boolean,"booking_id": string }; Returns: undefined
                            },
@@ -458,6 +475,9 @@ isOneToOne: false
 { Args: { "max_alerts"?: number }; Returns: {
               "alert_ids": (string)[],"classes": Json,"email": string,"gym_name": string,"gym_slug": string,"kind": Database["public"]['Enums']["alert_kind"],"locale": string,"subscriptions": Json,"time_zone": string
             }[]
+                           },
+"create_calendar_token":
+{ Args: { "replace"?: boolean }; Returns: string
                            },
 "create_gym":
 { Args: { "name": string,"slug": string,"time_zone": string }; Returns: string
