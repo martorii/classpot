@@ -171,11 +171,13 @@ The check on real phones moved to Checkpoint A, because nobody can sign in on th
 - [x] The feed is valid and shows correct times across clock changes
 - [x] Moved and cancelled classes update instead of duplicating
 - [x] The link can't be guessed, and resetting it disables the old one
-- [ ] Manual check: it works in Google Calendar, Apple Calendar and Outlook
+
+The check in real calendar apps moved to Checkpoint A, because nobody can sign in on the live site until the web domain and email service are set up.
 
 ### Checkpoint A: the gym tries booking
 - [ ] Alerts are set up on the live site (see "Setting up alerts" in `README.md`)
 - [ ] Manual check: an alert arrives on a real iPhone (added to the Home Screen) and a real Android phone
+- [ ] Manual check: the calendar link works in Google Calendar, Apple Calendar and Outlook
 - [ ] The gym's real timetable is loaded
 - [ ] An admin, an instructor and at least five members have used it for two weeks
 - [ ] Their feedback is sorted into: fix now, v1, or later
