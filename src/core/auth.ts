@@ -5,10 +5,10 @@ import { failure, success, type Result } from "./result";
 type Db = SupabaseClient<Database>;
 
 function authFailure(error: AuthError) {
-  if (error.status === 429) return failure("too_many_attempts");
-  if (error.code === "otp_expired") return failure("code_invalid");
-  if (error.code === "validation_failed" || error.code === "email_address_invalid") return failure("invalid_input");
-  return failure(error.message);
+  if (error.status === 429) return failure({ message: "too_many_attempts" });
+  if (error.code === "otp_expired") return failure({ message: "code_invalid" });
+  if (error.code === "validation_failed" || error.code === "email_address_invalid") return failure({ message: "invalid_input" });
+  return failure({ message: error.message });
 }
 
 /** Emails a one-time code. The answer is the same whether or not the address is known. */

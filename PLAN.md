@@ -80,11 +80,11 @@ Target dates: Checkpoint A `____`, Checkpoint B `____`, switch `____`
 **Branch:** `step-03-first-booking`
 
 **Gated tests**
-- [ ] 50 simultaneous requests for 10 spots produce exactly 10 bookings
-- [ ] A member cannot book the same session twice
-- [ ] Past sessions cannot be booked
-- [ ] Lowering capacity below the current number of bookings is refused with a clear message
-- [ ] Browser test: admin creates a session, member books it, member cancels, and the spot is free again
+- [x] 50 simultaneous requests for 10 spots produce exactly 10 bookings
+- [x] A member cannot book the same session twice
+- [x] Past sessions cannot be booked
+- [x] Lowering capacity below the current number of bookings is refused with a clear message
+- [x] Browser test: admin creates a session, member books it, member cancels, and the spot is free again
 
 ### Step 04: Weekly timetable
 **What and why:** Repeating classes, with changes to single dates. This makes the app usable for a real gym.

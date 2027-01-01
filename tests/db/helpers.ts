@@ -50,9 +50,13 @@ export interface GymFixture {
   admin: string;
   instructor: string;
   member: string;
+  /** Starts tomorrow, with 10 spots. The member has booked one. */
+  session: string;
+  booking: string;
+  adminProfile: string;
 }
 
-/** A gym with one person in each role and one open invite. */
+/** A gym with one person in each role, one open invite, one class and one booking. */
 export async function createGym(db: Client): Promise<GymFixture> {
   const slug = `gym-${randomUUID().slice(0, 8)}`;
   const { rows } = await db.query(
@@ -74,7 +78,14 @@ export async function createGym(db: Client): Promise<GymFixture> {
     "insert into public.invites (gym_id, email, role, token_hash) values ($1, 'invited@example.com', 'admin', $2)",
     [id, Buffer.from(randomUUID())],
   );
-  return { id, slug, ...people };
+  const session = await createSession(db, id, { capacity: 10 });
+  const booking = await db.query(
+    `insert into public.bookings (gym_id, session_id, profile_id)
+     select gym_id, $1, id from public.gym_profiles where gym_id = $2 and user_id = $3 returning id`,
+    [session, id, people.member],
+  );
+  const admin = await db.query("select id from public.gym_profiles where user_id = $1", [people.admin]);
+  return { id, slug, ...people, session, booking: booking.rows[0].id, adminProfile: admin.rows[0].id };
 }
 
 /** Every table that holds gym data: "gyms" itself and any table with a gym_id. */
@@ -87,4 +98,62 @@ export async function gymTables(db: Client): Promise<{ table: string; gymColumn:
         select 1 from pg_attribute a where a.attrelid = c.oid and a.attname = 'gym_id' and not a.attisdropped))
     order by 1`);
   return rows;
+}
+
+/** Adds a class directly, skipping the app's checks, so it can also be in the past. */
+export async function createSession(
+  db: Client,
+  gymId: string,
+  { capacity, startsIn = "1 day" }: { capacity: number; startsIn?: string },
+): Promise<string> {
+  const { rows } = await db.query(
+    `insert into public.class_sessions (gym_id, title, starts_at, duration_minutes, capacity)
+     values ($1, 'Yoga', now() + $2::interval, 60, $3) returning id`,
+    [gymId, startsIn, capacity],
+  );
+  return rows[0].id;
+}
+
+export async function addMember(db: Client, gymId: string): Promise<string> {
+  const person = await createPerson(db);
+  await db.query("insert into public.gym_profiles (gym_id, user_id, name) values ($1, $2, 'Member')", [gymId, person]);
+  return person;
+}
+
+/** For tests with simultaneous requests: saves a gym that other connections can see, and removes it afterwards. */
+export async function withSavedGym(run: (db: Client, gym: GymFixture) => Promise<void>): Promise<void> {
+  const db = await connect();
+  const gym = await createGym(db);
+  try {
+    await run(db, gym);
+  } finally {
+    await db.query("delete from auth.users where id in (select user_id from public.gym_profiles where gym_id = $1)", [
+      gym.id,
+    ]);
+    await db.query("delete from public.gyms where id = $1", [gym.id]);
+    await db.end();
+  }
+}
+
+/** Sends all requests at the same moment, each on its own connection. Returns "ok" or the error for each. */
+export async function allAtOnce(requests: { as: string; sql: string; values: unknown[] }[]): Promise<string[]> {
+  const connections = await Promise.all(requests.map(() => connect()));
+  try {
+    return await Promise.all(
+      requests.map(async ({ as, sql, values }, index) => {
+        const db = connections[index]!;
+        await db.query("begin");
+        try {
+          await queryAs(db, as, sql, values);
+          await db.query("commit");
+          return "ok";
+        } catch (error) {
+          await db.query("rollback");
+          return (error as Error).message;
+        }
+      }),
+    );
+  } finally {
+    await Promise.all(connections.map((db) => db.end()));
+  }
 }

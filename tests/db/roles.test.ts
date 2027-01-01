@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { Client } from "pg";
 import { describe, expect, it } from "vitest";
-import { connect, createGym, createPerson, inTransaction, queryAs } from "./helpers";
+import { allAtOnce, createGym, createPerson, inTransaction, queryAs, withSavedGym } from "./helpers";
 
 const invite = async (db: Client, by: string | null, gymId: string, email: string, role: string): Promise<string> =>
   (await queryAs(db, by, "select public.create_invite($1, $2, $3) as token", [gymId, email, role])).rows[0].token;
@@ -106,35 +106,16 @@ describe("an invite", () => {
       );
     }));
 
-  it("works for only one of several simultaneous attempts", async () => {
-    const setup = await connect();
-    const email = `${randomUUID()}@example.com`;
-    const gym = await createGym(setup);
-    const person = await createPerson(setup, email);
-    try {
-      await setup.query("begin");
-      const token = await invite(setup, gym.admin, gym.id, email, "admin");
-      await setup.query("commit");
-      const attempts = await Promise.allSettled(
-        Array.from({ length: 10 }, async () => {
-          const db = await connect();
-          try {
-            await db.query("begin");
-            await accept(db, person, token);
-            await db.query("commit");
-          } finally {
-            await db.end();
-          }
-        }),
-      );
-      expect(attempts.filter((attempt) => attempt.status === "fulfilled")).toHaveLength(1);
-    } finally {
-      await setup.query("rollback");
-      await setup.query("delete from public.gyms where id = $1", [gym.id]);
-      await setup.query("delete from auth.users where id = any($1)", [
-        [person, gym.admin, gym.instructor, gym.member],
-      ]);
-      await setup.end();
-    }
-  });
+  it("works for only one of several simultaneous attempts", () =>
+    withSavedGym(async (db, gym) => {
+      const email = `${randomUUID()}@example.com`;
+      const person = await createPerson(db, email);
+      await db.query("begin");
+      const token = await invite(db, gym.admin, gym.id, email, "admin");
+      await db.query("commit");
+      const attempt = { as: person, sql: "select public.accept_invite($1, 'Ana')", values: [token] };
+      const results = await allAtOnce(Array.from({ length: 10 }, () => attempt));
+      expect(results.filter((result) => result === "ok")).toHaveLength(1);
+      expect(results.filter((result) => result === "invite_invalid")).toHaveLength(9);
+    }));
 });

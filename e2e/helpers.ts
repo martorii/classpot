@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { expect, type Browser, type Page } from "@playwright/test";
+import { createClient } from "@supabase/supabase-js";
 import { connect } from "../tests/db/helpers";
 
 const mailbox = "http://127.0.0.1:54324/api/v1";
@@ -50,4 +51,31 @@ export async function makeOwner(email: string) {
   const db = await connect();
   await db.query("insert into public.platform_owners select id from auth.users where email = $1", [email]);
   await db.end();
+}
+
+/** Creates a gym and adds people who have already signed in. Skips the invites, which gyms.spec.ts covers. */
+export async function createGymWith(people: { email: string; name: string; role: "member" | "admin" }[]) {
+  const slug = `gym-${randomUUID().slice(0, 8)}`;
+  const db = await connect();
+  await db.query("insert into public.gyms (slug, name, time_zone) values ($1, $1, 'Atlantic/Canary')", [slug]);
+  for (const { email, name, role } of people) {
+    await db.query(
+      `insert into public.gym_profiles (gym_id, user_id, role, name)
+       select gyms.id, users.id, $3, $4 from public.gyms, auth.users where slug = $1 and email = $2`,
+      [slug, email, role, name],
+    );
+  }
+  await db.end();
+  return slug;
+}
+
+/** What a native app would do: trade an emailed code for an access token. */
+export async function getAccessToken(email: string): Promise<string> {
+  const auth = createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_PUBLISHABLE_KEY!).auth;
+  const seen = (await emailsFor(email)).length;
+  await auth.signInWithOtp({ email });
+  const token = (await newEmailFor(email, seen)).Text.match(/\b\d{6}\b/)![0];
+  const { data, error } = await auth.verifyOtp({ email, token, type: "email" });
+  if (error) throw error;
+  return data.session!.access_token;
 }

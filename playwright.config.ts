@@ -1,5 +1,8 @@
 import { defineConfig, devices } from "@playwright/test";
 
+// The same settings the app uses.
+process.loadEnvFile(".env.local");
+
 const port = 3100;
 
 export default defineConfig({
