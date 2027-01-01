@@ -168,9 +168,9 @@ The check on real phones moved to Checkpoint A, because nobody can sign in on th
 **Branch:** `step-10-calendar`
 
 **Gated tests**
-- [ ] The feed is valid and shows correct times across clock changes
-- [ ] Moved and cancelled classes update instead of duplicating
-- [ ] The link can't be guessed, and resetting it disables the old one
+- [x] The feed is valid and shows correct times across clock changes
+- [x] Moved and cancelled classes update instead of duplicating
+- [x] The link can't be guessed, and resetting it disables the old one
 - [ ] Manual check: it works in Google Calendar, Apple Calendar and Outlook
 
 ### Checkpoint A: the gym tries booking

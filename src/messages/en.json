@@ -267,5 +267,20 @@
     "no_show": "No-show",
     "notStarted": "You can mark attendance once the class starts.",
     "closed": "The time to mark this class has passed. An admin can still change it."
+  },
+  "Calendar": {
+    "title": "Calendar",
+    "intro": "See your booked classes in your phone or computer calendar. Changes appear when your calendar app next checks, which can take up to a day.",
+    "create": "Get my calendar link",
+    "apple": "Add to Apple Calendar or Outlook",
+    "google": "Add to Google Calendar",
+    "link": "Your calendar link",
+    "private": "Anyone with this link can see your classes. If you shared it by mistake, reset it: the old link stops working and you add the new one.",
+    "reset": "Reset link"
+  },
+  "CalendarFeed": {
+    "name": "Classpot",
+    "cancelled": "Cancelled: {name}",
+    "instructor": "Instructor: {name}"
   }
 }

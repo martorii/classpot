@@ -1,10 +1,12 @@
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { ActionForm } from "@/components/action-form";
+import { CalendarLink } from "@/components/calendar-link";
 import { BookingControls, WeekTimetable } from "@/components/class-list";
 import { Page } from "@/components/page";
 import { PhoneAlerts } from "@/components/phone-alerts";
 import { HeldPlan } from "@/components/plan";
+import { getCalendarToken } from "@/core/calendar";
 import { addDays, localDay, parseDay, startOfWeek } from "@/core/dates";
 import { getGymName, listMyProfiles } from "@/core/gyms";
 import { listEntitlements } from "@/core/plans";
@@ -27,6 +29,7 @@ export default async function GymPage({ params, searchParams }: PageProps<"/[loc
   const [sessions, plans] = mine
     ? await Promise.all([listSessions(db, mine.gym.id, week, addDays(week, 6)), listEntitlements(db, mine.id)])
     : [[], []];
+  const calendarToken = userId && mine ? await getCalendarToken(db, userId) : null;
   const t = await getTranslations("Gym");
   const tRoles = await getTranslations("Roles");
   return (
@@ -76,6 +79,7 @@ export default async function GymPage({ params, searchParams }: PageProps<"/[loc
           ))}
         </section>
       )}
+      {mine && <CalendarLink token={calendarToken} />}
       {mine && process.env.VAPID_PUBLIC_KEY && <PhoneAlerts publicKey={process.env.VAPID_PUBLIC_KEY} />}
       {others.length > 0 && (
         <nav aria-label={t("otherGyms")}>

@@ -125,6 +125,8 @@ A simple, cheap platform for independent gyms and studios in Spain to publish cl
 | Admins and instructors book without a plan, but take up a spot | Staff usually train for free | Giving each of them a plan |
 | A new gym's cancellation deadline is 4 hours. The gym's admin can change it, which also affects existing bookings | One simple rule at any moment, and it follows a class that is moved | Fixing the deadline when each booking is made |
 | The database queues each alert with the change that caused it, and the app sends them | Nothing is lost if sending fails, and there's no extra service to pay for | An outside queue service, sending while the person waits |
+| One calendar link for each login, covering all their gyms, which they can see again and reset | Subscribe once, and add it to another device later | A link for each gym, showing the link only once |
+| In the calendar, a class the gym cancels stays, marked as cancelled, and a booking the member cancels disappears | A gym's cancellation gets noticed, and a member's own leaves no clutter | Removing both, marking both |
 | Plans and packs can't be edited, only archived | Nobody's plan changes without them knowing | Editing what people already have |
 | Attendance can be marked from the start of the class. Instructors have 24 hours, and admins can correct it at any time **(default)** | A class list stays trustworthy, and nobody is marked before they could have come | Marking in advance, no time limit for instructors |
 | Someone nobody marked stays unmarked **(default)** | A no-show costs nothing extra, so guessing adds nothing | Marking them as no-shows automatically |

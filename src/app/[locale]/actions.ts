@@ -5,6 +5,7 @@ import { hasLocale } from "next-intl";
 import { getLocale } from "next-intl/server";
 import { deletePushSubscription, savePushSubscription, type PushSubscriptionData } from "@/core/alerts";
 import { setAttendance, type Attendance } from "@/core/attendance";
+import { createCalendarToken } from "@/core/calendar";
 import { rememberLanguage, safeNextPath, sendSignInCode, verifySignInCode } from "@/core/auth";
 import { acceptInvite, createGym, createInvite, joinGym, setCancellationHours, type InviteRole } from "@/core/gyms";
 import type { ErrorCode, Result } from "@/core/result";
@@ -110,6 +111,13 @@ export async function acceptInviteAction(_: FormState, form: FormData): Promise<
 export async function joinGymAction(_: FormState, form: FormData): Promise<FormState> {
   const joined = await joinGym(await createRequestClient(), text(form, "slug"), text(form, "name"));
   if (!joined.ok) return { error: joined.error };
+  revalidatePath("/[locale]/g/[gym]", "page");
+  return {};
+}
+
+export async function createCalendarTokenAction(_: FormState, form: FormData): Promise<FormState> {
+  const created = await createCalendarToken(await createRequestClient(), form.has("replace"));
+  if (!created.ok) return { error: created.error };
   revalidatePath("/[locale]/g/[gym]", "page");
   return {};
 }

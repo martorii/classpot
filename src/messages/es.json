@@ -267,5 +267,20 @@
     "no_show": "No ha venido",
     "notStarted": "Podrás pasar lista cuando empiece la clase.",
     "closed": "Ha pasado el plazo para pasar lista. Un administrador aún puede cambiarlo."
+  },
+  "Calendar": {
+    "title": "Calendario",
+    "intro": "Ve las clases que has reservado en el calendario de tu móvil u ordenador. Los cambios aparecen cuando tu aplicación de calendario vuelve a consultar, y puede tardar hasta un día.",
+    "create": "Obtener mi enlace de calendario",
+    "apple": "Añadir al Calendario de Apple u Outlook",
+    "google": "Añadir a Google Calendar",
+    "link": "Tu enlace de calendario",
+    "private": "Quien tenga este enlace puede ver tus clases. Si lo has compartido por error, restablécelo: el enlace anterior deja de funcionar y añades el nuevo.",
+    "reset": "Restablecer enlace"
+  },
+  "CalendarFeed": {
+    "name": "Classpot",
+    "cancelled": "Cancelada: {name}",
+    "instructor": "Monitor/a: {name}"
   }
 }
