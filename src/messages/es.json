@@ -41,7 +41,8 @@
     "manage": "Gestionar el gimnasio",
     "otherGyms": "Cambiar de gimnasio",
     "myPlans": "Mis planes",
-    "noPlans": "No tienes ningún plan. Pídelo en tu gimnasio."
+    "noPlans": "No tienes ningún plan. Pídelo en tu gimnasio.",
+    "attendance": "Pasar lista"
   },
   "Admin": {
     "title": "Gestionar el gimnasio",
@@ -111,7 +112,9 @@
     "product_not_found": "Ese plan ya no está disponible.",
     "not_enough_credits": "No quedan tantas clases.",
     "late_cancellation": "Ya ha pasado el plazo para cancelar, así que perderás esta clase de tu plan. ¿Quieres continuar?",
-    "spot_available": "Hay una plaza libre, así que ya puedes reservarla."
+    "spot_available": "Hay una plaza libre, así que ya puedes reservarla.",
+    "session_not_started": "La clase todavía no ha empezado.",
+    "attendance_closed": "Ha pasado el plazo para pasar lista. Pide a un administrador que lo cambie."
   },
   "Classes": {
     "title": "Horario",
@@ -254,5 +257,15 @@
     "blocked": "Este dispositivo bloquea los avisos de Classpot. Permítelos en sus ajustes. Mientras tanto, te escribimos por correo.",
     "iphone": "Para recibir avisos en un iPhone o iPad, pulsa Compartir y luego «Añadir a pantalla de inicio», y abre Classpot desde allí. Mientras tanto, te escribimos por correo.",
     "failed": "No se han podido activar los avisos. Inténtalo de nuevo."
+  },
+  "Attendance": {
+    "title": "Asistencia",
+    "myClasses": "Mis clases",
+    "allClasses": "Todas las clases",
+    "booked": "{count, plural, one {# persona apuntada} other {# personas apuntadas}}",
+    "attended": "Ha venido",
+    "no_show": "No ha venido",
+    "notStarted": "Podrás pasar lista cuando empiece la clase.",
+    "closed": "Ha pasado el plazo para pasar lista. Un administrador aún puede cambiarlo."
   }
 }

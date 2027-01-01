@@ -41,7 +41,8 @@
     "manage": "Manage the gym",
     "otherGyms": "Switch gym",
     "myPlans": "My plans",
-    "noPlans": "You don't have a plan. Ask your gym for one."
+    "noPlans": "You don't have a plan. Ask your gym for one.",
+    "attendance": "Attendance"
   },
   "Admin": {
     "title": "Manage the gym",
@@ -111,7 +112,9 @@
     "product_not_found": "That plan is no longer available.",
     "not_enough_credits": "There aren't that many classes left.",
     "late_cancellation": "The deadline to cancel has passed, so you will lose this class from your plan. Do you want to continue?",
-    "spot_available": "There's a free spot, so you can book it now."
+    "spot_available": "There's a free spot, so you can book it now.",
+    "session_not_started": "The class hasn't started yet.",
+    "attendance_closed": "The time to mark this class has passed. Ask an admin to change it."
   },
   "Classes": {
     "title": "Timetable",
@@ -254,5 +257,15 @@
     "blocked": "This device is blocking alerts from Classpot. Allow them in its settings. Until then, we email you.",
     "iphone": "To get alerts on an iPhone or iPad, tap Share, then \"Add to Home Screen\", and open Classpot from there. Until then, we email you.",
     "failed": "Phone alerts couldn't be turned on. Please try again."
+  },
+  "Attendance": {
+    "title": "Attendance",
+    "myClasses": "My classes",
+    "allClasses": "All classes",
+    "booked": "{count, plural, one {# person booked} other {# people booked}}",
+    "attended": "Came",
+    "no_show": "No-show",
+    "notStarted": "You can mark attendance once the class starts.",
+    "closed": "The time to mark this class has passed. An admin can still change it."
   }
 }

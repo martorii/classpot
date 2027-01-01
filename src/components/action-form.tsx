@@ -12,12 +12,14 @@ interface Props {
   submitLabel: string;
   /** For secondary actions. */
   quiet?: boolean;
+  /** For buttons that stay on once chosen. */
+  pressed?: boolean;
   children: ReactNode | ((state: FormState) => ReactNode);
   /** Shown under the form once the action has succeeded. */
   result?: (state: FormState) => ReactNode;
 }
 
-export function ActionForm({ action, submitLabel, quiet, children, result }: Props) {
+export function ActionForm({ action, submitLabel, quiet, pressed, children, result }: Props) {
   const [state, dispatch, pending] = useActionState(action, {});
   const t = useTranslations("Errors");
   const form = useRef<HTMLFormElement>(null);
@@ -44,7 +46,7 @@ export function ActionForm({ action, submitLabel, quiet, children, result }: Pro
       {typeof children === "function" ? children(state) : children}
       {state.error && (!warned || confirming) && <p role="alert">{t(state.error, { count: state.count ?? 0 })}</p>}
       {confirming && <input type="hidden" name="confirmed" value="yes" />}
-      <button disabled={pending} className={quiet ? "quiet" : undefined}>
+      <button disabled={pending} className={quiet ? "quiet" : undefined} aria-pressed={pressed}>
         {confirming ? t("confirm") : submitLabel}
       </button>
       {result?.(state)}

@@ -125,7 +125,7 @@ button,
 }
 
 header button,
-button.quiet {
+button.quiet:not([aria-pressed="true"]) {
   border: 1px solid var(--line);
   background: none;
   color: inherit;
@@ -211,4 +211,19 @@ details {
 
 summary {
   cursor: pointer;
+}
+
+.attendance {
+  flex-basis: 100%;
+}
+
+.attendance li {
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.attendance li > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
 }

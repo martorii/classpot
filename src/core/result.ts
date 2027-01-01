@@ -18,6 +18,8 @@ export const errorCodes = [
   "session_cancelled",
   "capacity_below_bookings",
   "has_bookings",
+  "session_not_started",
+  "attendance_closed",
   "template_stopped",
   "product_not_found",
   "not_enough_credits",

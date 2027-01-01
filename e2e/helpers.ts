@@ -57,7 +57,7 @@ export async function makeOwner(email: string) {
  * Creates a gym and adds people who have already signed in. Skips the invites, which gyms.spec.ts covers.
  * Everyone gets an unlimited plan, unless "plans" is false.
  */
-export async function createGymWith(people: { email: string; name: string; role: "member" | "admin" }[], { plans = true } = {}) {
+export async function createGymWith(people: { email: string; name: string; role: "member" | "instructor" | "admin" }[], { plans = true } = {}) {
   const slug = `gym-${randomUUID().slice(0, 8)}`;
   const db = await connect();
   await db.query("insert into public.gyms (slug, name, time_zone) values ($1, $1, 'Atlantic/Canary')", [slug]);
