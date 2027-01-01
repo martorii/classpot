@@ -53,8 +53,11 @@ export async function makeOwner(email: string) {
   await db.end();
 }
 
-/** Creates a gym and adds people who have already signed in. Skips the invites, which gyms.spec.ts covers. */
-export async function createGymWith(people: { email: string; name: string; role: "member" | "admin" }[]) {
+/**
+ * Creates a gym and adds people who have already signed in. Skips the invites, which gyms.spec.ts covers.
+ * Everyone gets an unlimited plan, unless "plans" is false.
+ */
+export async function createGymWith(people: { email: string; name: string; role: "member" | "admin" }[], { plans = true } = {}) {
   const slug = `gym-${randomUUID().slice(0, 8)}`;
   const db = await connect();
   await db.query("insert into public.gyms (slug, name, time_zone) values ($1, $1, 'Atlantic/Canary')", [slug]);
@@ -63,6 +66,17 @@ export async function createGymWith(people: { email: string; name: string; role:
       `insert into public.gym_profiles (gym_id, user_id, role, name)
        select gyms.id, users.id, $3, $4 from public.gyms, auth.users where slug = $1 and email = $2`,
       [slug, email, role, name],
+    );
+  }
+  if (plans) {
+    await db.query(
+      `with product as (
+         insert into public.products (gym_id, kind, name) select id, 'unlimited', 'Unlimited' from public.gyms where slug = $1
+         returning id, gym_id
+       )
+       insert into public.entitlements (gym_id, profile_id, product_id, starts_on)
+       select p.gym_id, p.id, product.id, '2020-01-01' from product join public.gym_profiles p on p.gym_id = product.gym_id`,
+      [slug],
     );
   }
   await db.end();

@@ -55,9 +55,17 @@ export interface GymFixture {
   booking: string;
   adminProfile: string;
   classType: string;
+  /** The product everyone has. */
+  unlimited: string;
+  /** The member's pack, and the period that holds its credits. */
+  pack: string;
+  creditPeriod: string;
 }
 
-/** A gym with one person in each role, one open invite, one class, one booking and one weekly class. */
+/**
+ * A gym with one person in each role, one open invite, one class, one booking and one weekly class.
+ * Everyone has an unlimited plan, and the member also has a pack with 5 credits for Yoga.
+ */
 export async function createGym(db: Client): Promise<GymFixture> {
   const slug = `gym-${randomUUID().slice(0, 8)}`;
   const { rows } = await db.query(
@@ -79,6 +87,8 @@ export async function createGym(db: Client): Promise<GymFixture> {
     "insert into public.invites (gym_id, email, role, token_hash) values ($1, 'invited@example.com', 'admin', $2)",
     [id, Buffer.from(randomUUID())],
   );
+  await db.query("insert into public.products (gym_id, kind, name) values ($1, 'unlimited', 'Unlimited')", [id]);
+  for (const person of Object.values(people)) await giveUnlimited(db, id, person);
   const session = await createSession(db, id, { capacity: 10 });
   const booking = await db.query(
     `insert into public.bookings (gym_id, session_id, profile_id)
@@ -93,8 +103,43 @@ export async function createGym(db: Client): Promise<GymFixture> {
      ) values ($1, $2, '{1}', '18:00', 60, 10, '2100-01-01')`,
     [id, types[0].id],
   );
+  await db.query(
+    `with product as (
+       insert into public.products (gym_id, kind, name, classes, valid_days) values ($1, 'pack', 'Yoga pack', 5, 90)
+       returning id
+     ), covers as (
+       insert into public.product_class_types (product_id, class_type_id, gym_id) select id, $2, $1 from product
+     ), held as (
+       insert into public.entitlements (gym_id, profile_id, product_id, starts_on, ends_on)
+       select $1, p.id, product.id, current_date, current_date + 89
+       from product, public.gym_profiles p where p.user_id = $3 returning id
+     )
+     insert into public.credit_periods (gym_id, entitlement_id, starts_on, ends_on)
+     select $1, id, current_date, current_date + 89 from held`,
+    [id, types[0].id, people.member],
+  );
+  await db.query(
+    `insert into public.credit_entries (gym_id, period_id, amount, reason)
+     select gym_id, id, 5, 'added' from public.credit_periods where gym_id = $1`,
+    [id],
+  );
   const admin = await db.query("select id from public.gym_profiles where user_id = $1", [people.admin]);
-  return { id, slug, ...people, session, booking: booking.rows[0].id, adminProfile: admin.rows[0].id, classType: types[0].id };
+  const plans = await db.query(
+    `select c.entitlement_id as pack, c.id as "creditPeriod",
+       (select id from public.products where gym_id = $1 and kind = 'unlimited') as unlimited
+     from public.credit_periods c where c.gym_id = $1`,
+    [id],
+  );
+  return {
+    id,
+    slug,
+    ...people,
+    session,
+    booking: booking.rows[0].id,
+    adminProfile: admin.rows[0].id,
+    classType: types[0].id,
+    ...plans.rows[0],
+  };
 }
 
 /** Every table that holds gym data: "gyms" itself and any table with a gym_id. */
@@ -123,9 +168,20 @@ export async function createSession(
   return rows[0].id;
 }
 
-export async function addMember(db: Client, gymId: string): Promise<string> {
+const giveUnlimited = (db: Client, gymId: string, userId: string) =>
+  db.query(
+    `insert into public.entitlements (gym_id, profile_id, product_id, starts_on)
+     select p.gym_id, p.id, product.id, '2020-01-01'
+     from public.gym_profiles p join public.products product on product.gym_id = p.gym_id and product.kind = 'unlimited'
+     where p.gym_id = $1 and p.user_id = $2`,
+    [gymId, userId],
+  );
+
+/** A member with an unlimited plan, or without any. */
+export async function addMember(db: Client, gymId: string, { plan = true } = {}): Promise<string> {
   const person = await createPerson(db);
   await db.query("insert into public.gym_profiles (gym_id, user_id, name) values ($1, $2, 'Member')", [gymId, person]);
+  if (plan) await giveUnlimited(db, gymId, person);
   return person;
 }
 

@@ -47,7 +47,7 @@ Vercel deploys `main` to production and every other branch as a preview. Check e
 
 The local database catches all email at http://127.0.0.1:54324, including sign-in codes. To make someone the platform owner, add their user ID to `platform_owners`.
 
-Apply a step's migration to the live database just before merging, and only with the user's approval. The live database gives it a new version number, so rename the file to match in the next branch.
+Apply a step's migration to the live database just before merging, and only with the user's approval. The user runs it in Supabase's SQL editor, as one transaction that also adds the file's version, name and text to `supabase_migrations.schema_migrations`. Don't change the file after that.
 
 ## Code rules
 

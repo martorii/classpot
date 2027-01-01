@@ -39,14 +39,17 @@
     "join": "Unirme",
     "welcome": "Hola, {name}. Tu perfil aquí: {role}.",
     "manage": "Gestionar el gimnasio",
-    "otherGyms": "Cambiar de gimnasio"
+    "otherGyms": "Cambiar de gimnasio",
+    "myPlans": "Mis planes",
+    "noPlans": "No tienes ningún plan. Pídelo en tu gimnasio."
   },
   "Admin": {
     "title": "Gestionar el gimnasio",
     "people": "Personas",
     "invite": "Invitar",
     "openInvites": "Invitaciones pendientes",
-    "classes": "Gestionar clases"
+    "classes": "Gestionar clases",
+    "plans": "Gestionar planes y bonos"
   },
   "Owner": {
     "title": "Administrar Classpot",
@@ -98,7 +101,11 @@
     "session_cancelled": "Esta clase está cancelada.",
     "has_bookings": "{count, plural, one {# reserva se cancelará} other {# reservas se cancelarán}}. ¿Quieres continuar?",
     "template_stopped": "Esta clase semanal ya ha terminado.",
-    "confirm": "Sí, continuar"
+    "confirm": "Sí, continuar",
+    "no_plan": "No tienes un plan para esta clase.",
+    "no_credits": "No te quedan clases en tu plan para esa fecha.",
+    "product_not_found": "Ese plan ya no está disponible.",
+    "not_enough_credits": "No quedan tantas clases."
   },
   "Classes": {
     "title": "Horario",
@@ -142,5 +149,59 @@
     "stop": "Terminar clase semanal",
     "changeDate": "Cambiar esta fecha",
     "cancelDate": "Cancelar esta fecha"
+  },
+  "Plans": {
+    "unlimited": "Clases ilimitadas",
+    "perWeek": "{count, plural, one {# clase} other {# clases}} por semana",
+    "perMonth": "{count, plural, one {# clase} other {# clases}} al mes",
+    "credits": "Bono de {count, plural, one {# clase} other {# clases}}",
+    "validDays": "Válido {count, plural, one {# día} other {# días}}",
+    "only": "Solo {types}",
+    "left": "{count, plural, one {# clase disponible} other {# clases disponibles}}",
+    "leftUntil": "{count, plural, one {# clase disponible} other {# clases disponibles}} hasta el {day}",
+    "startsOn": "Empieza el {day}",
+    "endsOn": "Termina el {day}"
+  },
+  "AdminPlans": {
+    "title": "Planes y bonos",
+    "addUnlimited": "Añadir un plan ilimitado",
+    "addLimited": "Añadir un plan con límite de clases",
+    "addPack": "Añadir un bono",
+    "name": "Nombre",
+    "classes": "Número de clases",
+    "period": "Cada",
+    "week": "Semana",
+    "month": "Mes",
+    "periodHelp": "Se cuenta desde el día en que empieza el plan. Las clases sin usar no se acumulan.",
+    "validDays": "Días de validez",
+    "classTypes": "Solo para estas clases",
+    "classTypesHelp": "Si no eliges ninguna, sirve para todas.",
+    "create": "Añadir",
+    "empty": "Todavía no hay planes ni bonos.",
+    "archive": "Archivar",
+    "archiveHelp": "Lo que archives ya no se podrá asignar. Quien ya lo tenga lo conserva."
+  },
+  "AdminPerson": {
+    "plans": "Planes y bonos",
+    "noPlans": "No tiene ningún plan.",
+    "change": "Cambiar",
+    "adjust": "Corregir clases",
+    "amount": "Clases que añadir",
+    "amountHelp": "Usa un número negativo para quitar.",
+    "end": "Terminar ahora",
+    "endHelp": "Al terminarlo se pierden las clases que queden. Las reservas hechas se mantienen. No se puede deshacer.",
+    "give": "Asignar un plan o bono",
+    "createFirst": "Crea primero un plan o bono",
+    "plan": "Plan o bono",
+    "startsOn": "Primer día",
+    "endsOn": "Último día (opcional)",
+    "endsOnHelp": "Si lo dejas vacío, un plan sigue hasta que lo termines y un bono dura sus días de validez.",
+    "history": "Movimientos",
+    "added": "Añadidas",
+    "used": "Reserva",
+    "returned": "Reserva cancelada",
+    "expired": "Caducadas",
+    "adjusted": "Corrección",
+    "staff": "Reserva cualquier clase sin necesitar un plan."
   }
 }

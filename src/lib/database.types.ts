@@ -7,17 +7,29 @@ export type Database = {
           Tables: {
             "bookings": {
                   Row: {
-                    "cancelled_at": string | null,"created_at": string,"gym_id": string,"id": string,"profile_id": string,"session_id": string,"status": Database["public"]['Enums']["booking_status"]
+                    "cancelled_at": string | null,"created_at": string,"credit_period_id": string | null,"entitlement_id": string | null,"gym_id": string,"id": string,"profile_id": string,"session_id": string,"status": Database["public"]['Enums']["booking_status"]
                   }
                   ComputedFields: never
                   Insert: {
-                    "cancelled_at"?: string | null,"created_at"?: string,"gym_id": string,"id"?: string,"profile_id": string,"session_id": string,"status"?: Database["public"]['Enums']["booking_status"]
+                    "cancelled_at"?: string | null,"created_at"?: string,"credit_period_id"?: string | null,"entitlement_id"?: string | null,"gym_id": string,"id"?: string,"profile_id": string,"session_id": string,"status"?: Database["public"]['Enums']["booking_status"]
                   }
                   Update: {
-                    "cancelled_at"?: string | null,"created_at"?: string,"gym_id"?: string,"id"?: string,"profile_id"?: string,"session_id"?: string,"status"?: Database["public"]['Enums']["booking_status"]
+                    "cancelled_at"?: string | null,"created_at"?: string,"credit_period_id"?: string | null,"entitlement_id"?: string | null,"gym_id"?: string,"id"?: string,"profile_id"?: string,"session_id"?: string,"status"?: Database["public"]['Enums']["booking_status"]
                   }
                   Relationships: [
                     {
+      foreignKeyName: "bookings_credit_period_id_gym_id_fkey"
+      columns: ["credit_period_id","gym_id"]
+isOneToOne: false
+      referencedRelation: "credit_periods"
+      referencedColumns: ["id","gym_id"]
+    },{
+      foreignKeyName: "bookings_entitlement_id_gym_id_fkey"
+      columns: ["entitlement_id","gym_id"]
+isOneToOne: false
+      referencedRelation: "entitlements"
+      referencedColumns: ["id","gym_id"]
+    },{
       foreignKeyName: "bookings_gym_id_fkey"
       columns: ["gym_id"]
 isOneToOne: false
@@ -127,6 +139,96 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"credit_entries": {
+                  Row: {
+                    "amount": number,"booking_id": string | null,"created_at": string,"gym_id": string,"id": string,"period_id": string,"reason": Database["public"]['Enums']["credit_reason"]
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount": number,"booking_id"?: string | null,"created_at"?: string,"gym_id": string,"id"?: string,"period_id": string,"reason": Database["public"]['Enums']["credit_reason"]
+                  }
+                  Update: {
+                    "amount"?: number,"booking_id"?: string | null,"created_at"?: string,"gym_id"?: string,"id"?: string,"period_id"?: string,"reason"?: Database["public"]['Enums']["credit_reason"]
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "credit_entries_booking_id_gym_id_fkey"
+      columns: ["booking_id","gym_id"]
+isOneToOne: false
+      referencedRelation: "bookings"
+      referencedColumns: ["id","gym_id"]
+    },{
+      foreignKeyName: "credit_entries_gym_id_fkey"
+      columns: ["gym_id"]
+isOneToOne: false
+      referencedRelation: "gyms"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "credit_entries_period_id_gym_id_fkey"
+      columns: ["period_id","gym_id"]
+isOneToOne: false
+      referencedRelation: "credit_periods"
+      referencedColumns: ["id","gym_id"]
+    }
+                  ]
+                },"credit_periods": {
+                  Row: {
+                    "balance": number,"created_at": string,"ends_on": string,"entitlement_id": string,"gym_id": string,"id": string,"starts_on": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "balance"?: number,"created_at"?: string,"ends_on": string,"entitlement_id": string,"gym_id": string,"id"?: string,"starts_on": string
+                  }
+                  Update: {
+                    "balance"?: number,"created_at"?: string,"ends_on"?: string,"entitlement_id"?: string,"gym_id"?: string,"id"?: string,"starts_on"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "credit_periods_entitlement_id_gym_id_fkey"
+      columns: ["entitlement_id","gym_id"]
+isOneToOne: false
+      referencedRelation: "entitlements"
+      referencedColumns: ["id","gym_id"]
+    },{
+      foreignKeyName: "credit_periods_gym_id_fkey"
+      columns: ["gym_id"]
+isOneToOne: false
+      referencedRelation: "gyms"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"entitlements": {
+                  Row: {
+                    "created_at": string,"ended_at": string | null,"ends_on": string | null,"gym_id": string,"id": string,"product_id": string,"profile_id": string,"starts_on": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"ended_at"?: string | null,"ends_on"?: string | null,"gym_id": string,"id"?: string,"product_id": string,"profile_id": string,"starts_on": string
+                  }
+                  Update: {
+                    "created_at"?: string,"ended_at"?: string | null,"ends_on"?: string | null,"gym_id"?: string,"id"?: string,"product_id"?: string,"profile_id"?: string,"starts_on"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "entitlements_gym_id_fkey"
+      columns: ["gym_id"]
+isOneToOne: false
+      referencedRelation: "gyms"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "entitlements_product_id_gym_id_fkey"
+      columns: ["product_id","gym_id"]
+isOneToOne: false
+      referencedRelation: "products"
+      referencedColumns: ["id","gym_id"]
+    },{
+      foreignKeyName: "entitlements_profile_id_gym_id_fkey"
+      columns: ["profile_id","gym_id"]
+isOneToOne: false
+      referencedRelation: "gym_profiles"
+      referencedColumns: ["id","gym_id"]
+    }
+                  ]
                 },"gym_profiles": {
                   Row: {
                     "created_at": string,"gym_id": string,"id": string,"name": string,"role": Database["public"]['Enums']["gym_role"],"user_id": string
@@ -195,6 +297,58 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"product_class_types": {
+                  Row: {
+                    "class_type_id": string,"created_at": string,"gym_id": string,"product_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "class_type_id": string,"created_at"?: string,"gym_id": string,"product_id": string
+                  }
+                  Update: {
+                    "class_type_id"?: string,"created_at"?: string,"gym_id"?: string,"product_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "product_class_types_class_type_id_gym_id_fkey"
+      columns: ["class_type_id","gym_id"]
+isOneToOne: false
+      referencedRelation: "class_types"
+      referencedColumns: ["id","gym_id"]
+    },{
+      foreignKeyName: "product_class_types_gym_id_fkey"
+      columns: ["gym_id"]
+isOneToOne: false
+      referencedRelation: "gyms"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "product_class_types_product_id_gym_id_fkey"
+      columns: ["product_id","gym_id"]
+isOneToOne: false
+      referencedRelation: "products"
+      referencedColumns: ["id","gym_id"]
+    }
+                  ]
+                },"products": {
+                  Row: {
+                    "archived_at": string | null,"classes": number | null,"created_at": string,"gym_id": string,"id": string,"kind": Database["public"]['Enums']["product_kind"],"name": string,"period": Database["public"]['Enums']["allowance_period"] | null,"valid_days": number | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "archived_at"?: string | null,"classes"?: number | null,"created_at"?: string,"gym_id": string,"id"?: string,"kind": Database["public"]['Enums']["product_kind"],"name": string,"period"?: Database["public"]['Enums']["allowance_period"] | null,"valid_days"?: number | null
+                  }
+                  Update: {
+                    "archived_at"?: string | null,"classes"?: number | null,"created_at"?: string,"gym_id"?: string,"id"?: string,"kind"?: Database["public"]['Enums']["product_kind"],"name"?: string,"period"?: Database["public"]['Enums']["allowance_period"] | null,"valid_days"?: number | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "products_gym_id_fkey"
+      columns: ["gym_id"]
+isOneToOne: false
+      referencedRelation: "gyms"
+      referencedColumns: ["id"]
+    }
+                  ]
                 }
           }
           Views: {
@@ -203,6 +357,15 @@ isOneToOne: false
           Functions: {
             "accept_invite":
 { Args: { "name": string,"token": string }; Returns: string
+                           },
+"adjust_credits":
+{ Args: { "amount": number,"entitlement_id": string }; Returns: undefined
+                           },
+"archive_product":
+{ Args: { "product_id": string }; Returns: undefined
+                           },
+"assign_product":
+{ Args: { "ends_on": string,"product_id": string,"profile_id": string,"starts_on": string }; Returns: string
                            },
 "book_session":
 { Args: { "session_id": string }; Returns: string
@@ -219,11 +382,17 @@ isOneToOne: false
 "create_invite":
 { Args: { "email": string,"gym_id": string,"role": Database["public"]['Enums']["gym_role"] }; Returns: string
                            },
+"create_product":
+{ Args: { "class_type_ids": (string)[],"classes": number,"gym_id": string,"kind": Database["public"]['Enums']["product_kind"],"name": string,"period": Database["public"]['Enums']["allowance_period"],"valid_days": number }; Returns: string
+                           },
 "create_session":
 { Args: { "capacity": number,"class_type": string,"duration_minutes": number,"gym_id": string,"instructor_id": string,"starts_at": string }; Returns: string
                            },
 "create_template":
 { Args: { "capacity": number,"class_type": string,"duration_minutes": number,"gym_id": string,"instructor_id": string,"start_time": string,"starts_on": string,"weekdays": (number)[] }; Returns: string
+                           },
+"end_entitlement":
+{ Args: { "entitlement_id": string }; Returns: undefined
                            },
 "get_gym_page":
 { Args: { "slug": string }; Returns: {
@@ -241,6 +410,11 @@ isOneToOne: false
 "join_gym":
 { Args: { "name": string,"slug": string }; Returns: undefined
                            },
+"list_entitlements":
+{ Args: { "profile_id": string }; Returns: {
+              "class_types": (string)[],"classes": number,"ends_on": string,"id": string,"kind": Database["public"]['Enums']["product_kind"],"name": string,"period": Database["public"]['Enums']["allowance_period"],"period_ends_on": string,"remaining": number,"starts_on": string
+            }[]
+                           },
 "list_sessions":
 { Args: { "from_date": string,"gym_id": string,"to_date": string }; Returns: {
               "booked": number,"cancelled": boolean,"capacity": number,"class_type": string,"duration_minutes": number,"id": string,"instructor": string,"instructor_id": string,"my_booking_id": string,"starts_at": string,"weekly": boolean
@@ -257,7 +431,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "booking_status": "confirmed"|"cancelled","gym_role": "member"|"instructor"|"admin"
+            "allowance_period": "week"|"month","booking_status": "confirmed"|"cancelled","credit_reason": "added"|"used"|"returned"|"expired"|"adjusted","gym_role": "member"|"instructor"|"admin","product_kind": "unlimited"|"limited"|"pack"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -373,7 +547,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "booking_status": ["confirmed", "cancelled"],"gym_role": ["member", "instructor", "admin"]
+            "allowance_period": ["week", "month"],"booking_status": ["confirmed", "cancelled"],"credit_reason": ["added", "used", "returned", "expired", "adjusted"],"gym_role": ["member", "instructor", "admin"],"product_kind": ["unlimited", "limited", "pack"]
           }
         }
 } as const

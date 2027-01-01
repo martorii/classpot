@@ -10,6 +10,8 @@ const statusOf: Partial<Record<ErrorCode, number>> = {
   session_full: 409,
   session_cancelled: 409,
   already_booked: 409,
+  no_plan: 409,
+  no_credits: 409,
   unexpected: 500,
 };
 

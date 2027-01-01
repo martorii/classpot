@@ -116,6 +116,11 @@ A simple, cheap platform for independent gyms and studios in Spain to publish cl
 | Invites work once, for one email address, for 7 days | A forwarded or old link is useless to others | Open links |
 | A class is named by its type, and weekly classes get their dates eight weeks ahead | One name to fill in, and plans can be limited by it. Members can book well ahead | A separate title for each class, and creating dates without an end |
 | Changing a weekly class leaves dates edited by hand alone, and warns before cancelling bookings | An admin's one-off change is deliberate, and nobody loses a spot by accident | Overwriting every date |
+| A booking uses an unlimited plan first, then a limited one, then the pack that expires soonest | Members lose as little as possible | Asking the member each time |
+| The class's date decides which week or month it counts towards, and whether a pack is still valid | Members can book ahead without using up this month's classes | Counting the day the booking is made |
+| A plan's weeks and months count from its first day | Fair to someone who joins mid-month, and matches how memberships renew | Calendar weeks and months |
+| Admins and instructors book without a plan, but take up a spot | Staff usually train for free | Giving each of them a plan |
+| Plans and packs can't be edited, only archived | Nobody's plan changes without them knowing | Editing what people already have |
 
 ## Architecture
 
@@ -193,5 +198,4 @@ The tax adviser's answer is still required before step 11.
 | Question | Suggested answer |
 |---|---|
 | Can someone who isn't on the waitlist take a spot that opens? | Undecided. Needed by step 08. |
-| If a member has a membership and a pack, which is used first? | The membership, then the pack that expires soonest |
 | Claiming a spot after the cancellation deadline | Allowed, with a clear warning that it can't be cancelled for free |

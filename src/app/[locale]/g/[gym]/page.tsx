@@ -3,8 +3,10 @@ import { getTranslations } from "next-intl/server";
 import { ActionForm } from "@/components/action-form";
 import { BookingControls, WeekTimetable } from "@/components/class-list";
 import { Page } from "@/components/page";
+import { HeldPlan } from "@/components/plan";
 import { addDays, localDay, parseDay, startOfWeek } from "@/core/dates";
 import { getGymName, listMyProfiles } from "@/core/gyms";
+import { listEntitlements } from "@/core/plans";
 import { listSessions } from "@/core/sessions";
 import { Link } from "@/i18n/navigation";
 import { getSession } from "@/lib/session";
@@ -18,8 +20,11 @@ export default async function GymPage({ params, searchParams }: PageProps<"/[loc
   const mine = profiles.find(({ gym }) => gym.slug === slug);
   const others = profiles.filter(({ gym }) => gym.slug !== slug);
   const timeZone = mine?.gym.time_zone ?? "UTC";
-  const week = startOfWeek(parseDay((await searchParams).week) ?? localDay(new Date(), timeZone));
-  const sessions = mine ? await listSessions(db, mine.gym.id, week, addDays(week, 6)) : [];
+  const today = localDay(new Date(), timeZone);
+  const week = startOfWeek(parseDay((await searchParams).week) ?? today);
+  const [sessions, plans] = mine
+    ? await Promise.all([listSessions(db, mine.gym.id, week, addDays(week, 6)), listEntitlements(db, mine.id)])
+    : [[], []];
   const t = await getTranslations("Gym");
   const tRoles = await getTranslations("Roles");
   return (
@@ -45,6 +50,17 @@ export default async function GymPage({ params, searchParams }: PageProps<"/[loc
         <WeekTimetable sessions={sessions} timeZone={timeZone} week={week} path={`/g/${slug}`}>
           {(session) => <BookingControls session={session} />}
         </WeekTimetable>
+      )}
+      {mine?.role === "member" && (
+        <section>
+          <h2>{t("myPlans")}</h2>
+          {plans.length === 0 && <p>{t("noPlans")}</p>}
+          {plans.map((held) => (
+            <article key={held.id} aria-label={held.name}>
+              <HeldPlan held={held} today={today} />
+            </article>
+          ))}
+        </section>
       )}
       {others.length > 0 && (
         <nav aria-label={t("otherGyms")}>

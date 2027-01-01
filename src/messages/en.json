@@ -39,14 +39,17 @@
     "join": "Join",
     "welcome": "Hello, {name}. Your role here: {role}.",
     "manage": "Manage the gym",
-    "otherGyms": "Switch gym"
+    "otherGyms": "Switch gym",
+    "myPlans": "My plans",
+    "noPlans": "You don't have a plan. Ask your gym for one."
   },
   "Admin": {
     "title": "Manage the gym",
     "people": "People",
     "invite": "Invite",
     "openInvites": "Open invites",
-    "classes": "Manage classes"
+    "classes": "Manage classes",
+    "plans": "Manage plans and packs"
   },
   "Owner": {
     "title": "Manage Classpot",
@@ -98,7 +101,11 @@
     "session_cancelled": "This class is cancelled.",
     "has_bookings": "{count, plural, one {# booking will be cancelled} other {# bookings will be cancelled}}. Do you want to continue?",
     "template_stopped": "This weekly class has already ended.",
-    "confirm": "Yes, continue"
+    "confirm": "Yes, continue",
+    "no_plan": "You don't have a plan for this class.",
+    "no_credits": "You have no classes left in your plan for that date.",
+    "product_not_found": "That plan is no longer available.",
+    "not_enough_credits": "There aren't that many classes left."
   },
   "Classes": {
     "title": "Timetable",
@@ -142,5 +149,59 @@
     "stop": "Stop weekly class",
     "changeDate": "Change this date",
     "cancelDate": "Cancel this date"
+  },
+  "Plans": {
+    "unlimited": "Unlimited classes",
+    "perWeek": "{count, plural, one {# class} other {# classes}} per week",
+    "perMonth": "{count, plural, one {# class} other {# classes}} per month",
+    "credits": "Pack of {count, plural, one {# class} other {# classes}}",
+    "validDays": "Lasts {count, plural, one {# day} other {# days}}",
+    "only": "Only {types}",
+    "left": "{count, plural, one {# class left} other {# classes left}}",
+    "leftUntil": "{count, plural, one {# class left} other {# classes left}} until {day}",
+    "startsOn": "Starts on {day}",
+    "endsOn": "Ends on {day}"
+  },
+  "AdminPlans": {
+    "title": "Plans and packs",
+    "addUnlimited": "Add an unlimited plan",
+    "addLimited": "Add a plan with a class limit",
+    "addPack": "Add a pack",
+    "name": "Name",
+    "classes": "Number of classes",
+    "period": "Every",
+    "week": "Week",
+    "month": "Month",
+    "periodHelp": "Counted from the day the plan starts. Unused classes don't carry over.",
+    "validDays": "Days it lasts",
+    "classTypes": "Only for these classes",
+    "classTypesHelp": "If you choose none, it covers all of them.",
+    "create": "Add",
+    "empty": "There are no plans or packs yet.",
+    "archive": "Archive",
+    "archiveHelp": "Once archived, it can't be given to anyone else. People who have it keep it."
+  },
+  "AdminPerson": {
+    "plans": "Plans and packs",
+    "noPlans": "No plans.",
+    "change": "Change",
+    "adjust": "Correct classes",
+    "amount": "Classes to add",
+    "amountHelp": "Use a negative number to remove some.",
+    "end": "End now",
+    "endHelp": "Ending it removes any classes left. Existing bookings stay. This can't be undone.",
+    "give": "Give a plan or pack",
+    "createFirst": "Create a plan or pack first",
+    "plan": "Plan or pack",
+    "startsOn": "First day",
+    "endsOn": "Last day (optional)",
+    "endsOnHelp": "If left empty, a plan goes on until you end it, and a pack lasts its usual number of days.",
+    "history": "History",
+    "added": "Added",
+    "used": "Booking",
+    "returned": "Cancelled booking",
+    "expired": "Expired",
+    "adjusted": "Correction",
+    "staff": "Can book any class without a plan."
   }
 }
