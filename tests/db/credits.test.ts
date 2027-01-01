@@ -53,7 +53,7 @@ const cancel = (db: Client, person: string, booking: string) =>
   queryAs(db, person, "select public.cancel_booking($1)", [booking]);
 
 /** What paid for a booking. */
-const paidBy = async (db: Client, booking: string): Promise<string> =>
+const paidBy = async (db: Client, booking: string): Promise<string | null> =>
   (await db.query("select entitlement_id from public.bookings where id = $1", [booking])).rows[0].entitlement_id;
 
 /** The credits left in each period, oldest first. */
@@ -83,11 +83,31 @@ const wrongPeriods = async (db: Client, gymId: string) =>
   ).rows;
 
 describe("a plan", () => {
-  it("is needed to book", () =>
+  it("is needed by members to book", () =>
     inTransaction(async (db) => {
       const gym = await createGym(db);
       const person = await addMember(db, gym.id, { plan: false });
       await expect(book(db, person, await classOn(db, gym, "2090-01-10"))).rejects.toThrow("no_plan");
+    }));
+
+  it("isn't needed by admins and instructors, and booking never uses their credits", () =>
+    inTransaction(async (db) => {
+      const gym = await createGym(db);
+      const person = await addMember(db, gym.id, { plan: false });
+      const pack = await give(db, gym, person, { kind: "pack", classes: 2, days: 30 });
+      const book2090 = async () => book(db, person, await classOn(db, gym, "2090-01-10"));
+      const asMember = await book2090();
+      for (const role of ["instructor", "admin"]) {
+        await db.query("update public.gym_profiles set role = $1 where user_id = $2", [role, person]);
+        const booking = await book2090();
+        expect(await paidBy(db, booking)).toBeNull();
+        await cancel(db, person, booking);
+        await book(db, person, await classOn(db, gym, "2095-01-10")); // long after the pack expires
+      }
+      expect(await balances(db, pack)).toEqual([1]);
+      await cancel(db, person, asMember);
+      expect(await balances(db, pack)).toEqual([2]);
+      expect(await wrongPeriods(db, gym.id)).toEqual([]);
     }));
 
   it("without a limit allows any number of classes, from its first day to its last", () =>
@@ -238,7 +258,7 @@ describe("someone with several plans", () => {
       const soon = await give(db, gym, person, { kind: "pack", classes: 1, days: 30 });
       const limited = await give(db, gym, person, { kind: "limited", classes: 1, period: "month" });
       const unlimited = await give(db, gym, person, { kind: "unlimited" }, "2090-01-01", "2090-01-05");
-      const used: string[] = [];
+      const used: (string | null)[] = [];
       for (const day of ["2090-01-05", "2090-01-06", "2090-01-07", "2090-01-08"]) {
         used.push(await paidBy(db, await book(db, person, await classOn(db, gym, day))));
       }

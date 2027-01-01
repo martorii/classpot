@@ -201,6 +201,7 @@
     "used": "Booking",
     "returned": "Cancelled booking",
     "expired": "Expired",
-    "adjusted": "Correction"
+    "adjusted": "Correction",
+    "staff": "Can book any class without a plan."
   }
 }

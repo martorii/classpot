@@ -41,6 +41,7 @@ export default async function AdminPersonPage({ params }: PageProps<"/[locale]/g
       <Link href={`/g/${slug}/admin`}>{mine.gym.name}</Link>
       <h1>{person.name}</h1>
       <p>{tRoles(person.role)}</p>
+      {person.role !== "member" && <p>{t("staff")}</p>}
       <section>
         <h2>{t("plans")}</h2>
         {held.length === 0 && <p>{t("noPlans")}</p>}
@@ -67,35 +68,37 @@ export default async function AdminPersonPage({ params }: PageProps<"/[locale]/g
           </article>
         ))}
       </section>
-      <section>
-        <h2>{t("give")}</h2>
-        {products.length === 0 ? (
-          <Link href={`/g/${slug}/admin/plans`}>{t("createFirst")}</Link>
-        ) : (
-          <ActionForm action={assignProductAction} submitLabel={t("give")}>
-            <input type="hidden" name="profileId" value={person.id} />
-            <label>
-              {t("plan")}
-              <select name="productId">
-                {products.map(({ id, name }) => (
-                  <option key={id} value={id}>
-                    {name}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label>
-              {t("startsOn")}
-              <input name="startsOn" type="date" required defaultValue={today} />
-            </label>
-            <label>
-              {t("endsOn")}
-              <input name="endsOn" type="date" />
-              <small>{t("endsOnHelp")}</small>
-            </label>
-          </ActionForm>
-        )}
-      </section>
+      {person.role === "member" && (
+        <section>
+          <h2>{t("give")}</h2>
+          {products.length === 0 ? (
+            <Link href={`/g/${slug}/admin/plans`}>{t("createFirst")}</Link>
+          ) : (
+            <ActionForm action={assignProductAction} submitLabel={t("give")}>
+              <input type="hidden" name="profileId" value={person.id} />
+              <label>
+                {t("plan")}
+                <select name="productId">
+                  {products.map(({ id, name }) => (
+                    <option key={id} value={id}>
+                      {name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                {t("startsOn")}
+                <input name="startsOn" type="date" required defaultValue={today} />
+              </label>
+              <label>
+                {t("endsOn")}
+                <input name="endsOn" type="date" />
+                <small>{t("endsOnHelp")}</small>
+              </label>
+            </ActionForm>
+          )}
+        </section>
+      )}
       {history.length > 0 && (
         <section>
           <h2>{t("history")}</h2>

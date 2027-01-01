@@ -51,7 +51,7 @@ export default async function GymPage({ params, searchParams }: PageProps<"/[loc
           {(session) => <BookingControls session={session} />}
         </WeekTimetable>
       )}
-      {mine && (
+      {mine?.role === "member" && (
         <section>
           <h2>{t("myPlans")}</h2>
           {plans.length === 0 && <p>{t("noPlans")}</p>}

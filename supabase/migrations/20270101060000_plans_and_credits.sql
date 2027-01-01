@@ -420,25 +420,26 @@ as $$
   order by p.kind, e.ends_on nulls last, e.created_at
 $$;
 
--- Booking now needs a plan or a credit, and cancelling returns the credit.
+-- Members now need a plan or a credit to book, and cancelling returns the credit.
 
 create or replace function public.book_session(session_id uuid) returns uuid
 language plpgsql security definer set search_path = ''
 as $$
 declare
   target public.class_sessions;
-  profile uuid;
+  profile public.gym_profiles;
   class_date date;
-  paid_by record;
+  entitlement uuid;
+  credit_period uuid;
   new_id uuid;
 begin
   -- Everyone booking this class waits here in turn, so the count below is always right.
   select * into target from public.class_sessions where id = book_session.session_id for update;
-  select id into profile from public.gym_profiles
+  select * into profile from public.gym_profiles
   where gym_id = target.gym_id and user_id = (select auth.uid());
 
   -- The same answer for "doesn't exist" and "not your gym", to give nothing away.
-  if profile is null then
+  if profile.id is null then
     raise exception 'session_not_found';
   end if;
   if target.cancelled_at is not null then
@@ -450,7 +451,7 @@ begin
   end if;
   if exists (
     select 1 from public.bookings b
-    where b.session_id = target.id and b.profile_id = profile and b.status <> 'cancelled'
+    where b.session_id = target.id and b.profile_id = profile.id and b.status <> 'cancelled'
   ) then
     raise exception 'already_booked';
   end if;
@@ -458,14 +459,18 @@ begin
     raise exception 'session_full';
   end if;
 
-  select (target.starts_at at time zone time_zone)::date into class_date from public.gyms where id = target.gym_id;
-  select * into paid_by from private.choose_entitlement(profile, target.class_type_id, class_date);
+  -- Admins and instructors book for free.
+  if profile.role = 'member' then
+    select (target.starts_at at time zone time_zone)::date into class_date from public.gyms where id = target.gym_id;
+    select chosen_entitlement, chosen_period into entitlement, credit_period
+    from private.choose_entitlement(profile.id, target.class_type_id, class_date);
+  end if;
   insert into public.bookings (gym_id, session_id, profile_id, entitlement_id, credit_period_id)
-  values (target.gym_id, target.id, profile, paid_by.chosen_entitlement, paid_by.chosen_period)
+  values (target.gym_id, target.id, profile.id, entitlement, credit_period)
   returning id into new_id;
-  if paid_by.chosen_period is not null then
+  if credit_period is not null then
     insert into public.credit_entries (gym_id, period_id, amount, reason, booking_id)
-    values (target.gym_id, paid_by.chosen_period, -1, 'used', new_id);
+    values (target.gym_id, credit_period, -1, 'used', new_id);
   end if;
   return new_id;
 end

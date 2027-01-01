@@ -201,6 +201,7 @@
     "used": "Reserva",
     "returned": "Reserva cancelada",
     "expired": "Caducadas",
-    "adjusted": "Corrección"
+    "adjusted": "Corrección",
+    "staff": "Reserva cualquier clase sin necesitar un plan."
   }
 }

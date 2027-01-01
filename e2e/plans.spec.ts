@@ -25,6 +25,11 @@ test("admin gives a pack, and a member spends its only credit and gets it back",
   await yoga.getByRole("button", { name: "Book" }).click();
   await expect(yoga.getByRole("alert")).toContainText("You don't have a plan for this class");
 
+  // Staff need no plan.
+  await admin.goto(`/en/g/${slug}?week=${nextWeek}`);
+  await admin.getByRole("article", { name: "Yoga" }).getByRole("button", { name: "Book" }).click();
+  await expect(admin.getByRole("article", { name: "Yoga" })).toContainText("You're booked");
+
   await admin.goto(`/en/g/${slug}/admin/plans`);
   const form = admin.locator("details", { hasText: "Add a pack" });
   await form.locator("summary").click();
