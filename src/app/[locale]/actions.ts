@@ -4,8 +4,9 @@ import { revalidatePath } from "next/cache";
 import { getLocale } from "next-intl/server";
 import { safeNextPath, sendSignInCode, verifySignInCode } from "@/core/auth";
 import { acceptInvite, createGym, createInvite, joinGym, type InviteRole } from "@/core/gyms";
-import type { ErrorCode } from "@/core/result";
-import { bookSession, cancelBooking, createSession, setSessionCapacity } from "@/core/sessions";
+import type { ErrorCode, Result } from "@/core/result";
+import { bookSession, cancelBooking, cancelSession, createSession, updateSession } from "@/core/sessions";
+import { createTemplate, stopTemplate, updateTemplate } from "@/core/templates";
 import { redirect } from "@/i18n/navigation";
 import { createPublicClient, createRequestClient } from "@/lib/supabase";
 
@@ -13,6 +14,10 @@ export interface FormState {
   error?: ErrorCode;
   /** Set once the code has been sent. */
   email?: string;
+  /** With "has_bookings": how many would be cancelled. Sending the form again confirms it. */
+  count?: number;
+  /** Set once a one-off class has been added: its date. */
+  addedOn?: string;
   /** Set once an invite has been created. */
   invitePath?: string;
 }
@@ -77,39 +82,77 @@ export async function joinGymAction(_: FormState, form: FormData): Promise<FormS
   return {};
 }
 
-export async function createSessionAction(_: FormState, form: FormData): Promise<FormState> {
-  const created = await createSession(await createRequestClient(), {
-    gymId: text(form, "gymId"),
-    title: text(form, "title"),
-    startsAt: text(form, "startsAt"),
-    durationMinutes: Number(text(form, "duration")),
-    capacity: Number(text(form, "capacity")),
-  });
-  if (!created.ok) return { error: created.error };
+const confirmed = (form: FormData) => form.has("confirmed");
+
+/** The fields that weekly and one-off classes share. Their values are checked by the database. */
+const classDetails = (form: FormData) => ({
+  classType: text(form, "classType"),
+  instructorId: text(form, "instructorId") || null,
+  durationMinutes: Number(text(form, "duration")),
+  capacity: Number(text(form, "capacity")),
+});
+
+const weeklyDetails = (form: FormData) => ({
+  ...classDetails(form),
+  weekdays: form.getAll("weekdays").map(Number),
+  startTime: text(form, "startTime"),
+});
+
+/** Shows the result, and the timetable as it is now: it may have changed since the page was opened. */
+function finishTimetableChange(result: Result<unknown>): FormState {
   revalidatePath("/[locale]/g/[gym]", "layout");
-  return {};
+  return result.ok ? {} : { error: result.error, count: result.count };
 }
 
-export async function setCapacityAction(_: FormState, form: FormData): Promise<FormState> {
-  const changed = await setSessionCapacity(
-    await createRequestClient(),
-    text(form, "sessionId"),
-    Number(text(form, "capacity")),
+export async function createSessionAction(_: FormState, form: FormData): Promise<FormState> {
+  const startsAt = text(form, "startsAt");
+  const result = await createSession(await createRequestClient(), text(form, "gymId"), {
+    ...classDetails(form),
+    startsAt,
+  });
+  return { ...finishTimetableChange(result), addedOn: result.ok ? startsAt.slice(0, 10) : undefined };
+}
+
+export async function updateSessionAction(_: FormState, form: FormData): Promise<FormState> {
+  return finishTimetableChange(
+    await updateSession(await createRequestClient(), text(form, "sessionId"), {
+      ...classDetails(form),
+      startsAt: text(form, "startsAt"),
+    }),
   );
-  if (!changed.ok) return { error: changed.error };
-  revalidatePath("/[locale]/g/[gym]", "layout");
-  return {};
+}
+
+export async function cancelSessionAction(_: FormState, form: FormData): Promise<FormState> {
+  return finishTimetableChange(
+    await cancelSession(await createRequestClient(), text(form, "sessionId"), confirmed(form)),
+  );
+}
+
+export async function createTemplateAction(_: FormState, form: FormData): Promise<FormState> {
+  return finishTimetableChange(
+    await createTemplate(await createRequestClient(), text(form, "gymId"), {
+      ...weeklyDetails(form),
+      startsOn: text(form, "startsOn"),
+    }),
+  );
+}
+
+export async function updateTemplateAction(_: FormState, form: FormData): Promise<FormState> {
+  return finishTimetableChange(
+    await updateTemplate(await createRequestClient(), text(form, "templateId"), weeklyDetails(form), confirmed(form)),
+  );
+}
+
+export async function stopTemplateAction(_: FormState, form: FormData): Promise<FormState> {
+  return finishTimetableChange(
+    await stopTemplate(await createRequestClient(), text(form, "templateId"), confirmed(form)),
+  );
 }
 
 export async function bookAction(_: FormState, form: FormData): Promise<FormState> {
-  const booked = await bookSession(await createRequestClient(), text(form, "sessionId"));
-  // Also after a failure: the class may have filled up since the page was opened.
-  revalidatePath("/[locale]/g/[gym]", "layout");
-  return booked.ok ? {} : { error: booked.error };
+  return finishTimetableChange(await bookSession(await createRequestClient(), text(form, "sessionId")));
 }
 
 export async function cancelBookingAction(_: FormState, form: FormData): Promise<FormState> {
-  const cancelled = await cancelBooking(await createRequestClient(), text(form, "bookingId"));
-  revalidatePath("/[locale]/g/[gym]", "layout");
-  return cancelled.ok ? {} : { error: cancelled.error };
+  return finishTimetableChange(await cancelBooking(await createRequestClient(), text(form, "bookingId")));
 }

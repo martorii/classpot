@@ -79,3 +79,15 @@ export async function getAccessToken(email: string): Promise<string> {
   if (error) throw error;
   return data.session!.access_token;
 }
+
+/** Adds a one-off class from the admin's classes page, and opens its week. */
+export async function addOneOffClass(admin: Page, slug: string, name: string, startsAt: string, spots: number) {
+  await admin.goto(`/en/g/${slug}/admin/classes`);
+  const form = admin.locator("details", { hasText: "Add a one-off class" });
+  await form.locator("summary").click();
+  await form.getByLabel("Class type").fill(name);
+  await form.getByLabel("Date and time").fill(startsAt);
+  await form.getByLabel("Spots").fill(String(spots));
+  await form.getByRole("button", { name: "Add class" }).click();
+  await form.getByRole("link", { name: "See that week" }).click();
+}

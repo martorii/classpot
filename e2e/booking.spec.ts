@@ -1,8 +1,8 @@
 import { expect, test } from "@playwright/test";
-import { createGymWith, getAccessToken, newEmail, openAs } from "./helpers";
+import { addOneOffClass, createGymWith, getAccessToken, newEmail, openAs } from "./helpers";
 
 // Far enough ahead to always be in the future, in winter and in summer.
-const nextYear = new Date().getFullYear() + 1;
+const day = `${new Date().getFullYear() + 1}-07-10`;
 
 test("admin adds a class, a member books and cancels, and the spot is free again", async ({ browser }) => {
   const [adminEmail, memberEmail, otherEmail] = [newEmail("admin"), newEmail("mia"), newEmail("leo")];
@@ -15,17 +15,13 @@ test("admin adds a class, a member books and cancels, and the spot is free again
     { email: otherEmail, name: "Leo", role: "member" },
   ]);
 
-  await admin.goto(`/en/g/${slug}/admin/classes`);
-  await admin.getByLabel("Class name").fill("Yoga");
-  await admin.getByLabel("Date and time").fill(`${nextYear}-07-10T18:00`);
-  await admin.getByLabel("Spots").fill("1");
-  await admin.getByRole("button", { name: "Add class" }).click();
+  await addOneOffClass(admin, slug, "Yoga", `${day}T18:00`, 1);
   const managed = admin.getByRole("article", { name: "Yoga" });
-  await expect(managed).toContainText("July 10 at 18:00");
-  await expect(admin.getByLabel("Class name")).toHaveValue("");
+  await expect(managed).toContainText("18:00");
+  await expect(admin.getByRole("heading", { name: "July 10" })).toBeVisible();
 
-  await member.goto(`/en/g/${slug}`);
-  await other.goto(`/en/g/${slug}`);
+  await member.goto(`/en/g/${slug}?week=${day}`);
+  await other.goto(`/en/g/${slug}?week=${day}`);
   const [mine, theirs] = [member, other].map((page) => page.getByRole("article", { name: "Yoga" })) as [
     ReturnType<typeof member.getByRole>,
     ReturnType<typeof member.getByRole>,
@@ -49,14 +45,15 @@ test("admin adds a class, a member books and cancels, and the spot is free again
   await expect(theirs).toContainText("You're booked");
 
   // The admin adds a spot, Mia takes it, and the class can't shrink again.
+  await managed.getByText("Change this date").click();
   await managed.getByLabel("Spots").fill("2");
-  await managed.getByRole("button", { name: "Change spots" }).click();
+  await managed.getByRole("button", { name: "Save changes" }).click();
   await expect(managed).toContainText("1 of 2 spots taken");
   await member.reload();
   await mine.getByRole("button", { name: "Book" }).click();
   await expect(mine).toContainText("You're booked");
   await managed.getByLabel("Spots").fill("1");
-  await managed.getByRole("button", { name: "Change spots" }).click();
+  await managed.getByRole("button", { name: "Save changes" }).click();
   await expect(managed.getByRole("alert")).toContainText("More people are booked than that");
 
   expect((await member.goto(`/en/g/${slug}/admin/classes`))!.status()).toBe(404);
@@ -70,17 +67,14 @@ test("an app can list, book and cancel through the API", async ({ browser, reque
     { email: adminEmail, name: "Ada", role: "admin" },
     { email: memberEmail, name: "Mia", role: "member" },
   ]);
-  await admin.goto(`/en/g/${slug}/admin/classes`);
-  await admin.getByLabel("Class name").fill("Spin");
-  await admin.getByLabel("Date and time").fill(`${nextYear}-07-10T18:00`);
-  await admin.getByLabel("Spots").fill("5");
-  await admin.getByRole("button", { name: "Add class" }).click();
+  await addOneOffClass(admin, slug, "Spin", `${day}T18:00`, 5);
   await expect(admin.getByRole("article", { name: "Spin" })).toBeVisible();
 
-  const list = async () => (await request.get(`/api/v1/gyms/${slug}/sessions`, { headers })).json();
+  const classes = `/api/v1/gyms/${slug}/sessions`;
+  const list = async () => (await request.get(`${classes}?from=${day}&to=${day}`, { headers })).json();
   const { timeZone, sessions } = await list();
   expect(timeZone).toBe("Atlantic/Canary");
-  expect(sessions).toMatchObject([{ title: "Spin", capacity: 5, booked: 0, myBookingId: null }]);
+  expect(sessions).toMatchObject([{ classType: "Spin", cancelled: false, capacity: 5, booked: 0, myBookingId: null }]);
 
   const bookings = `/api/v1/sessions/${sessions[0].id}/bookings`;
   const booked = await request.post(bookings, { headers });
@@ -93,6 +87,9 @@ test("an app can list, book and cancel through the API", async ({ browser, reque
   expect((await request.delete(`/api/v1/bookings/${id}`, { headers })).status()).toBe(200);
   expect((await list()).sessions).toMatchObject([{ booked: 0, myBookingId: null }]);
 
+  // Without dates, it covers the next seven days.
+  expect(await (await request.get(classes, { headers })).json()).toMatchObject({ sessions: [] });
+  expect((await request.get(`${classes}?from=nonsense`, { headers })).status()).toBe(400);
   expect((await request.post("/api/v1/sessions/nonsense/bookings", { headers })).status()).toBe(400);
   expect((await request.get("/api/v1/gyms/not-my-gym/sessions", { headers })).status()).toBe(404);
   // A browser session alone is not enough, and neither is a made-up token.

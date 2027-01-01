@@ -54,9 +54,10 @@ export interface GymFixture {
   session: string;
   booking: string;
   adminProfile: string;
+  classType: string;
 }
 
-/** A gym with one person in each role, one open invite, one class and one booking. */
+/** A gym with one person in each role, one open invite, one class, one booking and one weekly class. */
 export async function createGym(db: Client): Promise<GymFixture> {
   const slug = `gym-${randomUUID().slice(0, 8)}`;
   const { rows } = await db.query(
@@ -84,8 +85,16 @@ export async function createGym(db: Client): Promise<GymFixture> {
      select gym_id, $1, id from public.gym_profiles where gym_id = $2 and user_id = $3 returning id`,
     [session, id, people.member],
   );
+  const { rows: types } = await db.query("select id from public.class_types where gym_id = $1", [id]);
+  // Far in the future, so that it creates no dates yet.
+  await db.query(
+    `insert into public.class_templates (
+       gym_id, class_type_id, weekdays, start_time, duration_minutes, capacity, starts_on
+     ) values ($1, $2, '{1}', '18:00', 60, 10, '2100-01-01')`,
+    [id, types[0].id],
+  );
   const admin = await db.query("select id from public.gym_profiles where user_id = $1", [people.admin]);
-  return { id, slug, ...people, session, booking: booking.rows[0].id, adminProfile: admin.rows[0].id };
+  return { id, slug, ...people, session, booking: booking.rows[0].id, adminProfile: admin.rows[0].id, classType: types[0].id };
 }
 
 /** Every table that holds gym data: "gyms" itself and any table with a gym_id. */
@@ -107,8 +116,8 @@ export async function createSession(
   { capacity, startsIn = "1 day" }: { capacity: number; startsIn?: string },
 ): Promise<string> {
   const { rows } = await db.query(
-    `insert into public.class_sessions (gym_id, title, starts_at, duration_minutes, capacity)
-     values ($1, 'Yoga', now() + $2::interval, 60, $3) returning id`,
+    `insert into public.class_sessions (gym_id, class_type_id, starts_at, duration_minutes, capacity)
+     values ($1, private.find_or_add_class_type($1, 'Yoga'), now() + $2::interval, 60, $3) returning id`,
     [gymId, startsIn, capacity],
   );
   return rows[0].id;

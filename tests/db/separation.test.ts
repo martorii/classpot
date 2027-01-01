@@ -28,10 +28,20 @@ const newRow: Record<string, (gym: GymFixture, userId: string) => Record<string,
   }),
   class_sessions: (gym) => ({
     gym_id: gym.id,
-    title: "Fake",
+    class_type_id: gym.classType,
     starts_at: "2100-01-01",
     duration_minutes: 60,
     capacity: 10,
+  }),
+  class_types: (gym) => ({ gym_id: gym.id, name: "Fake" }),
+  class_templates: (gym) => ({
+    gym_id: gym.id,
+    class_type_id: gym.classType,
+    weekdays: "{1}",
+    start_time: "18:00",
+    duration_minutes: 60,
+    capacity: 10,
+    starts_on: "2100-01-01",
   }),
   bookings: (gym) => ({ gym_id: gym.id, session_id: gym.session, profile_id: gym.adminProfile }),
 };
@@ -77,12 +87,15 @@ describe("a gym's data", () => {
 
       expect(await count(gym.admin, "gym_profiles")).toBe(3);
       expect(await count(gym.admin, "invites")).toBe(1);
+      expect(await count(gym.admin, "class_templates")).toBe(1);
       expect(await count(gym.admin, "bookings")).toBe(1);
       expect(await count(gym.member, "bookings")).toBe(1);
       expect(await count(gym.instructor, "bookings")).toBe(0);
       for (const person of [gym.instructor, gym.member]) {
         expect(await count(person, "gyms")).toBe(1);
         expect(await count(person, "class_sessions")).toBe(1);
+        expect(await count(person, "class_types")).toBe(1);
+        expect(await count(person, "class_templates")).toBe(0);
         expect(await count(person, "gym_profiles")).toBe(1);
         expect(await count(person, "invites")).toBe(0);
       }
