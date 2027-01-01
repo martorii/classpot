@@ -44,6 +44,21 @@ const newRow: Record<string, (gym: GymFixture, userId: string) => Record<string,
     starts_on: "2100-01-01",
   }),
   bookings: (gym) => ({ gym_id: gym.id, session_id: gym.session, profile_id: gym.adminProfile }),
+  products: (gym) => ({ gym_id: gym.id, kind: "unlimited", name: "Fake" }),
+  product_class_types: (gym) => ({ gym_id: gym.id, product_id: gym.unlimited, class_type_id: gym.classType }),
+  entitlements: (gym) => ({
+    gym_id: gym.id,
+    profile_id: gym.adminProfile,
+    product_id: gym.unlimited,
+    starts_on: "2027-01-01",
+  }),
+  credit_periods: (gym) => ({
+    gym_id: gym.id,
+    entitlement_id: gym.pack,
+    starts_on: "2100-01-01",
+    ends_on: "2100-01-31",
+  }),
+  credit_entries: (gym) => ({ gym_id: gym.id, period_id: gym.creditPeriod, amount: 100, reason: "added" }),
 };
 
 describe("a gym's data", () => {
@@ -91,10 +106,20 @@ describe("a gym's data", () => {
       expect(await count(gym.admin, "bookings")).toBe(1);
       expect(await count(gym.member, "bookings")).toBe(1);
       expect(await count(gym.instructor, "bookings")).toBe(0);
+      // Everyone has an unlimited plan, and the member also has a pack.
+      expect(await count(gym.admin, "entitlements")).toBe(4);
+      expect(await count(gym.member, "entitlements")).toBe(2);
+      expect(await count(gym.instructor, "entitlements")).toBe(1);
+      for (const table of ["credit_periods", "credit_entries"]) {
+        expect(await count(gym.admin, table)).toBe(1);
+        expect(await count(gym.member, table)).toBe(1);
+        expect(await count(gym.instructor, table)).toBe(0);
+      }
       for (const person of [gym.instructor, gym.member]) {
         expect(await count(person, "gyms")).toBe(1);
         expect(await count(person, "class_sessions")).toBe(1);
         expect(await count(person, "class_types")).toBe(1);
+        expect(await count(person, "products")).toBe(2);
         expect(await count(person, "class_templates")).toBe(0);
         expect(await count(person, "gym_profiles")).toBe(1);
         expect(await count(person, "invites")).toBe(0);
