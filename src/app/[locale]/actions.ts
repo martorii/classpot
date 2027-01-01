@@ -5,6 +5,7 @@ import { getLocale } from "next-intl/server";
 import { safeNextPath, sendSignInCode, verifySignInCode } from "@/core/auth";
 import { acceptInvite, createGym, createInvite, joinGym, type InviteRole } from "@/core/gyms";
 import type { ErrorCode } from "@/core/result";
+import { bookSession, cancelBooking, createSession, setSessionCapacity } from "@/core/sessions";
 import { redirect } from "@/i18n/navigation";
 import { createPublicClient, createRequestClient } from "@/lib/supabase";
 
@@ -74,4 +75,41 @@ export async function joinGymAction(_: FormState, form: FormData): Promise<FormS
   if (!joined.ok) return { error: joined.error };
   revalidatePath("/[locale]/g/[gym]", "page");
   return {};
+}
+
+export async function createSessionAction(_: FormState, form: FormData): Promise<FormState> {
+  const created = await createSession(await createRequestClient(), {
+    gymId: text(form, "gymId"),
+    title: text(form, "title"),
+    startsAt: text(form, "startsAt"),
+    durationMinutes: Number(text(form, "duration")),
+    capacity: Number(text(form, "capacity")),
+  });
+  if (!created.ok) return { error: created.error };
+  revalidatePath("/[locale]/g/[gym]", "layout");
+  return {};
+}
+
+export async function setCapacityAction(_: FormState, form: FormData): Promise<FormState> {
+  const changed = await setSessionCapacity(
+    await createRequestClient(),
+    text(form, "sessionId"),
+    Number(text(form, "capacity")),
+  );
+  if (!changed.ok) return { error: changed.error };
+  revalidatePath("/[locale]/g/[gym]", "layout");
+  return {};
+}
+
+export async function bookAction(_: FormState, form: FormData): Promise<FormState> {
+  const booked = await bookSession(await createRequestClient(), text(form, "sessionId"));
+  // Also after a failure: the class may have filled up since the page was opened.
+  revalidatePath("/[locale]/g/[gym]", "layout");
+  return booked.ok ? {} : { error: booked.error };
+}
+
+export async function cancelBookingAction(_: FormState, form: FormData): Promise<FormState> {
+  const cancelled = await cancelBooking(await createRequestClient(), text(form, "bookingId"));
+  revalidatePath("/[locale]/g/[gym]", "layout");
+  return cancelled.ok ? {} : { error: cancelled.error };
 }

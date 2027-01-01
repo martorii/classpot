@@ -5,7 +5,59 @@ export type Database = {
   
   "public": {
           Tables: {
-            "gym_profiles": {
+            "bookings": {
+                  Row: {
+                    "cancelled_at": string | null,"created_at": string,"gym_id": string,"id": string,"profile_id": string,"session_id": string,"status": Database["public"]['Enums']["booking_status"]
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "cancelled_at"?: string | null,"created_at"?: string,"gym_id": string,"id"?: string,"profile_id": string,"session_id": string,"status"?: Database["public"]['Enums']["booking_status"]
+                  }
+                  Update: {
+                    "cancelled_at"?: string | null,"created_at"?: string,"gym_id"?: string,"id"?: string,"profile_id"?: string,"session_id"?: string,"status"?: Database["public"]['Enums']["booking_status"]
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "bookings_gym_id_fkey"
+      columns: ["gym_id"]
+isOneToOne: false
+      referencedRelation: "gyms"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "bookings_profile_id_gym_id_fkey"
+      columns: ["profile_id","gym_id"]
+isOneToOne: false
+      referencedRelation: "gym_profiles"
+      referencedColumns: ["id","gym_id"]
+    },{
+      foreignKeyName: "bookings_session_id_gym_id_fkey"
+      columns: ["session_id","gym_id"]
+isOneToOne: false
+      referencedRelation: "class_sessions"
+      referencedColumns: ["id","gym_id"]
+    }
+                  ]
+                },"class_sessions": {
+                  Row: {
+                    "capacity": number,"created_at": string,"duration_minutes": number,"gym_id": string,"id": string,"starts_at": string,"title": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "capacity": number,"created_at"?: string,"duration_minutes": number,"gym_id": string,"id"?: string,"starts_at": string,"title": string
+                  }
+                  Update: {
+                    "capacity"?: number,"created_at"?: string,"duration_minutes"?: number,"gym_id"?: string,"id"?: string,"starts_at"?: string,"title"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "class_sessions_gym_id_fkey"
+      columns: ["gym_id"]
+isOneToOne: false
+      referencedRelation: "gyms"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"gym_profiles": {
                   Row: {
                     "created_at": string,"gym_id": string,"id": string,"name": string,"role": Database["public"]['Enums']["gym_role"],"user_id": string
                   }
@@ -82,11 +134,20 @@ isOneToOne: false
             "accept_invite":
 { Args: { "name": string,"token": string }; Returns: string
                            },
+"book_session":
+{ Args: { "session_id": string }; Returns: string
+                           },
+"cancel_booking":
+{ Args: { "booking_id": string }; Returns: undefined
+                           },
 "create_gym":
 { Args: { "name": string,"slug": string,"time_zone": string }; Returns: string
                            },
 "create_invite":
 { Args: { "email": string,"gym_id": string,"role": Database["public"]['Enums']["gym_role"] }; Returns: string
+                           },
+"create_session":
+{ Args: { "capacity": number,"duration_minutes": number,"gym_id": string,"starts_at": string,"title": string }; Returns: string
                            },
 "get_gym_page":
 { Args: { "slug": string }; Returns: {
@@ -103,10 +164,18 @@ isOneToOne: false
                            },
 "join_gym":
 { Args: { "name": string,"slug": string }; Returns: undefined
+                           },
+"list_sessions":
+{ Args: { "gym_id": string }; Returns: {
+              "booked": number,"capacity": number,"duration_minutes": number,"id": string,"my_booking_id": string,"starts_at": string,"title": string
+            }[]
+                           },
+"set_session_capacity":
+{ Args: { "capacity": number,"session_id": string }; Returns: undefined
                            }
           }
           Enums: {
-            "gym_role": "member"|"instructor"|"admin"
+            "booking_status": "confirmed"|"cancelled","gym_role": "member"|"instructor"|"admin"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -222,7 +291,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "gym_role": ["member", "instructor", "admin"]
+            "booking_status": ["confirmed", "cancelled"],"gym_role": ["member", "instructor", "admin"]
           }
         }
 } as const

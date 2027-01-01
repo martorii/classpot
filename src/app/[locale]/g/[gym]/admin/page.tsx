@@ -18,6 +18,7 @@ export default async function GymAdminPage({ params }: PageProps<"/[locale]/g/[g
     <Page signedIn>
       <Link href={`/g/${slug}`}>{mine.gym.name}</Link>
       <h1>{t("title")}</h1>
+      <Link href={`/g/${slug}/admin/classes`}>{t("classes")}</Link>
       <section>
         <h2>{t("people")}</h2>
         <ul>

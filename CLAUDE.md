@@ -26,7 +26,7 @@ Next.js, TypeScript, Supabase (Postgres and login), Stripe Connect, Vercel. Ever
 Tools: pnpm, next-intl for translations, Vitest for unit tests, Playwright for browser tests, and the Supabase CLI (needs Docker) for a local database.
 
 - `src/core`: business rules, with no imports from Next.js or React
-- `src/app/api/v1`: the versioned API
+- `src/app/api/v1`: the versioned API. Callers send a Supabase access token, and cookies are ignored
 - `src/messages`: all text, in `es.json` and `en.json`
 - `supabase/migrations`: database changes
 
@@ -46,6 +46,8 @@ Live services: the Supabase project `classpot` (`yesjoolzeecqujzfzjjr`, Frankfur
 Vercel deploys `main` to production and every other branch as a preview. Check either one at `/api/v1/health`.
 
 The local database catches all email at http://127.0.0.1:54324, including sign-in codes. To make someone the platform owner, add their user ID to `platform_owners`.
+
+Apply a step's migration to the live database just before merging, and only with the user's approval. The live database gives it a new version number, so rename the file to match in the next branch.
 
 ## Code rules
 

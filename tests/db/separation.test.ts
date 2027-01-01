@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { Client } from "pg";
 import { describe, expect, it } from "vitest";
-import { createGym, createPerson, gymTables, inTransaction, queryAs } from "./helpers";
+import { createGym, createPerson, gymTables, inTransaction, queryAs, type GymFixture } from "./helpers";
 
 /** The query's rows, or none if the database refused it outright. */
 async function rowsOrRefused(run: Promise<{ rows: unknown[] }>): Promise<unknown[]> {
@@ -17,10 +17,23 @@ const snapshot = async (db: Client, table: string) =>
   (await db.query(`select to_jsonb(t) as row from public.${table} t order by 1`)).rows;
 
 /** A valid new row for each table. A new table with gym data must be added here. */
-const newRow: Record<string, (gymId: string, userId: string) => Record<string, unknown>> = {
+const newRow: Record<string, (gym: GymFixture, userId: string) => Record<string, unknown>> = {
   gyms: () => ({ slug: `new-${randomUUID().slice(0, 8)}`, name: "New", time_zone: "Europe/Madrid" }),
-  gym_profiles: (gym_id, user_id) => ({ gym_id, user_id, role: "admin", name: "Intruder" }),
-  invites: (gym_id) => ({ gym_id, email: "x@example.com", role: "admin", token_hash: Buffer.from(randomUUID()) }),
+  gym_profiles: (gym, user_id) => ({ gym_id: gym.id, user_id, role: "admin", name: "Intruder" }),
+  invites: (gym) => ({
+    gym_id: gym.id,
+    email: "x@example.com",
+    role: "admin",
+    token_hash: Buffer.from(randomUUID()),
+  }),
+  class_sessions: (gym) => ({
+    gym_id: gym.id,
+    title: "Fake",
+    starts_at: "2100-01-01",
+    duration_minutes: 60,
+    capacity: 10,
+  }),
+  bookings: (gym) => ({ gym_id: gym.id, session_id: gym.session, profile_id: gym.adminProfile }),
 };
 
 describe("a gym's data", () => {
@@ -38,7 +51,7 @@ describe("a gym's data", () => {
 
         for (const person of [own.admin, own.instructor, own.member, outsider, null]) {
           const attempt = (sql: string, values: unknown[]) => rowsOrRefused(queryAs(db, person, sql, values));
-          const row = newRow[table]!(other.id, person ?? outsider);
+          const row = newRow[table]!(other, person ?? outsider);
           const columns = Object.keys(row);
           expect(
             await attempt(`select ${gymColumn} from public.${table} where ${gymColumn} = $1`, [other.id]),
@@ -64,8 +77,12 @@ describe("a gym's data", () => {
 
       expect(await count(gym.admin, "gym_profiles")).toBe(3);
       expect(await count(gym.admin, "invites")).toBe(1);
+      expect(await count(gym.admin, "bookings")).toBe(1);
+      expect(await count(gym.member, "bookings")).toBe(1);
+      expect(await count(gym.instructor, "bookings")).toBe(0);
       for (const person of [gym.instructor, gym.member]) {
         expect(await count(person, "gyms")).toBe(1);
+        expect(await count(person, "class_sessions")).toBe(1);
         expect(await count(person, "gym_profiles")).toBe(1);
         expect(await count(person, "invites")).toBe(0);
       }

@@ -45,7 +45,8 @@
     "title": "Manage the gym",
     "people": "People",
     "invite": "Invite",
-    "openInvites": "Open invites"
+    "openInvites": "Open invites",
+    "classes": "Manage classes"
   },
   "Owner": {
     "title": "Manage Classpot",
@@ -87,6 +88,34 @@
     "invite_wrong_email": "The invite is for another email address. Sign out, then sign in with the invited one.",
     "code_invalid": "The code is wrong or has expired.",
     "too_many_attempts": "Too many attempts. Wait a little and try again.",
-    "unexpected": "Something went wrong. Please try again."
+    "unexpected": "Something went wrong. Please try again.",
+    "session_not_found": "That class doesn't exist.",
+    "session_past": "That time has already passed.",
+    "session_full": "The class is full.",
+    "already_booked": "You're already booked into this class.",
+    "booking_not_found": "That booking doesn't exist or is already cancelled.",
+    "capacity_below_bookings": "More people are booked than that. Choose a number at least as high as the bookings."
+  },
+  "Classes": {
+    "title": "Upcoming classes",
+    "empty": "There are no classes yet.",
+    "spots": "{count, plural, one {# spot left} other {# spots left}}",
+    "full": "Full",
+    "booked": "You're booked",
+    "book": "Book",
+    "cancel": "Cancel booking",
+    "minutes": "{count} min"
+  },
+  "AdminClasses": {
+    "title": "Classes",
+    "add": "Add a class",
+    "name": "Class name",
+    "startsAt": "Date and time",
+    "startsAtHelp": "In the gym's local time.",
+    "duration": "Length in minutes",
+    "capacity": "Spots",
+    "create": "Add class",
+    "taken": "{booked} of {capacity} spots taken",
+    "save": "Change spots"
   }
 }

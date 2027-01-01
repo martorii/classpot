@@ -1,6 +1,6 @@
 import type { Database } from "@/lib/database.types";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { failure, success, type Result } from "./result";
+import { failure, rows, success, type Result } from "./result";
 
 // Who may do what is enforced by the database: see supabase/migrations.
 
@@ -13,20 +13,14 @@ export const timeZones = ["Europe/Madrid", "Atlantic/Canary", "Africa/Ceuta"] as
 export interface MyProfile {
   name: string;
   role: GymRole;
-  gym: { id: string; slug: string; name: string };
-}
-
-/** Reads fail only on a bug or an outage, so they throw instead of returning a Result. */
-function rows<T>({ data, error }: { data: T | null; error: { message: string } | null }): T {
-  if (error || data === null) throw new Error(error?.message ?? "No data");
-  return data;
+  gym: { id: string; slug: string; name: string; time_zone: string };
 }
 
 export async function listMyProfiles(db: Db, userId: string): Promise<MyProfile[]> {
   return rows(
     await db
       .from("gym_profiles")
-      .select("name, role, gym:gyms!inner(id, slug, name)")
+      .select("name, role, gym:gyms!inner(id, slug, name, time_zone)")
       .eq("user_id", userId)
       .order("created_at"),
   );
@@ -69,7 +63,7 @@ export async function createGym(
   gym: { slug: string; name: string; timeZone: string },
 ): Promise<Result<string>> {
   const { data, error } = await db.rpc("create_gym", { slug: gym.slug, name: gym.name, time_zone: gym.timeZone });
-  return error ? failure(error.message) : success(data);
+  return error ? failure(error) : success(data);
 }
 
 /** Returns the secret for the invite link, which can't be read again later. */
@@ -82,16 +76,16 @@ export async function createInvite(
     email: invite.email,
     role: invite.role,
   });
-  return error ? failure(error.message) : success(data);
+  return error ? failure(error) : success(data);
 }
 
 /** Returns the slug of the gym joined. */
 export async function acceptInvite(db: Db, token: string, name: string): Promise<Result<string>> {
   const { data, error } = await db.rpc("accept_invite", { token, name });
-  return error ? failure(error.message) : success(data);
+  return error ? failure(error) : success(data);
 }
 
 export async function joinGym(db: Db, slug: string, name: string): Promise<Result<null>> {
   const { error } = await db.rpc("join_gym", { slug, name });
-  return error ? failure(error.message) : success(null);
+  return error ? failure(error) : success(null);
 }
