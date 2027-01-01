@@ -138,18 +138,18 @@ Target dates: Checkpoint A `____`, Checkpoint B `____`, switch `____`
 The check on real phones moved to Checkpoint A, because nobody can sign in on the live site until the web domain and email service are set up.
 
 ### Step 08: Waitlist
-**What and why:** Join a full class, get alerted, claim the spot first. Before starting, decide whether people outside the waitlist can take an opened spot (see `CONTRACT.md`).
+**What and why:** Join a full class, get alerted, claim the spot first. Anyone who can book the class can take an opened spot, on the waitlist or not.
 
 **Branch:** `step-08-waitlist`
 
 **Gated tests**
-- [ ] Joining without a valid plan or credit is refused
-- [ ] When a spot opens, everyone waiting is alerted
-- [ ] 20 simultaneous claims for one spot: one succeeds and the rest get a clear message
-- [ ] A losing claim uses no credit and keeps its place on the waitlist
-- [ ] Claiming after the free-cancellation deadline shows a warning first
-- [ ] The waitlist closes when the class starts
-- [ ] Alerts leave the system within 10 seconds of a spot opening
+- [x] Joining without a valid plan or credit is refused
+- [x] When a spot opens, everyone waiting is alerted
+- [x] 20 simultaneous claims for one spot: one succeeds and the rest get a clear message
+- [x] A losing claim uses no credit and keeps its place on the waitlist
+- [x] Claiming after the free-cancellation deadline shows a warning first
+- [x] The waitlist closes when the class starts
+- [x] Alerts leave the system within 10 seconds of a spot opening
 
 ### Step 09: Instructor view and attendance
 **What and why:** Instructors see their classes and mark who came. Small, but needed for day-to-day use.

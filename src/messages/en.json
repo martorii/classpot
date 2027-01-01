@@ -110,7 +110,8 @@
     "no_credits": "You have no classes left in your plan for that date.",
     "product_not_found": "That plan is no longer available.",
     "not_enough_credits": "There aren't that many classes left.",
-    "late_cancellation": "The deadline to cancel has passed, so you will lose this class from your plan. Do you want to continue?"
+    "late_cancellation": "The deadline to cancel has passed, so you will lose this class from your plan. Do you want to continue?",
+    "spot_available": "There's a free spot, so you can book it now."
   },
   "Classes": {
     "title": "Timetable",
@@ -128,7 +129,10 @@
     "weekOf": "Week of {day}",
     "cancelBy": "Cancel by {time} to get your class back.",
     "lateToCancel": "It's too late to get your class back if you cancel.",
-    "lateToBook": "If you book and then cancel, you lose the class."
+    "lateToBook": "If you book and then cancel, you lose the class.",
+    "joinWaitlist": "Join waitlist",
+    "leaveWaitlist": "Leave waitlist",
+    "waiting": "You're on the waitlist. We'll tell you if a spot opens."
   },
   "AdminClasses": {
     "title": "Classes",
@@ -234,6 +238,11 @@
     "reminder": {
       "one": "Your class is coming up",
       "many": "{count} classes are coming up"
+    },
+    "firstToBook": "The first person to book it gets it.",
+    "spot": {
+      "one": "A spot has opened",
+      "many": "Spots have opened in {count} classes"
     }
   },
   "PhoneAlerts": {

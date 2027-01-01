@@ -9,6 +9,7 @@ export const errorCodes = [
   "session_not_found",
   "session_past",
   "session_full",
+  "spot_available",
   "already_booked",
   "no_plan",
   "no_credits",
