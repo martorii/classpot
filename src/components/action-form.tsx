@@ -4,6 +4,9 @@ import { useTranslations } from "next-intl";
 import { startTransition, useActionState, useEffect, useRef, useState, type ReactNode } from "react";
 import type { FormState } from "@/app/[locale]/actions";
 
+/** Failures that only warn. Sending the form again confirms it. */
+const warnings: (string | undefined)[] = ["has_bookings", "late_cancellation"];
+
 interface Props {
   action: (state: FormState, form: FormData) => Promise<FormState>;
   submitLabel: string;
@@ -22,9 +25,9 @@ export function ActionForm({ action, submitLabel, quiet, children, result }: Pro
     // Keep what was typed if the action failed, and start afresh if it worked.
     if (!state.error) form.current?.reset();
   }, [state]);
-  // A warning about bookings only covers what was sent, so changing the form takes it back.
+  // A warning only covers what was sent, so changing the form takes it back.
   const [changedAfter, setChangedAfter] = useState<FormState>();
-  const warned = state.error === "has_bookings";
+  const warned = warnings.includes(state.error);
   const confirming = warned && changedAfter !== state;
   return (
     <form

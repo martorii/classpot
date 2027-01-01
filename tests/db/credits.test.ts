@@ -75,7 +75,7 @@ const wrongPeriods = async (db: Client, gymId: string) =>
          from public.credit_entries where period_id = c.id
        ) e
        cross join lateral (
-         select count(*) as spent from public.bookings where credit_period_id = c.id and status <> 'cancelled'
+         select count(*) as spent from public.bookings where credit_period_id = c.id and (status <> 'cancelled' or cancelled_late)
        ) b
        where c.gym_id = $1 and (c.balance < 0 or c.balance <> e.total or c.balance <> e.given - b.spent)`,
       [gymId],

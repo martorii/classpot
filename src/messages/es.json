@@ -49,7 +49,11 @@
     "invite": "Invitar",
     "openInvites": "Invitaciones pendientes",
     "classes": "Gestionar clases",
-    "plans": "Gestionar planes y bonos"
+    "plans": "Gestionar planes y bonos",
+    "cancellation": "Cancelaciones",
+    "cancellationHours": "Horas antes de la clase",
+    "cancellationHelp": "Quien cancela más tarde pierde la clase. Con 0, se puede cancelar sin perderla hasta que empiece. También se aplica a las reservas ya hechas.",
+    "save": "Guardar"
   },
   "Owner": {
     "title": "Administrar Classpot",
@@ -105,7 +109,8 @@
     "no_plan": "No tienes un plan para esta clase.",
     "no_credits": "No te quedan clases en tu plan para esa fecha.",
     "product_not_found": "Ese plan ya no está disponible.",
-    "not_enough_credits": "No quedan tantas clases."
+    "not_enough_credits": "No quedan tantas clases.",
+    "late_cancellation": "Ya ha pasado el plazo para cancelar, así que perderás esta clase de tu plan. ¿Quieres continuar?"
   },
   "Classes": {
     "title": "Horario",
@@ -120,7 +125,10 @@
     "with": "con {name}",
     "previous": "Anterior",
     "next": "Siguiente",
-    "weekOf": "Semana del {day}"
+    "weekOf": "Semana del {day}",
+    "cancelBy": "Cancela antes del {time} y recuperas la clase.",
+    "lateToCancel": "Ya no estás a tiempo de recuperar la clase si cancelas.",
+    "lateToBook": "Si reservas y luego cancelas, pierdes la clase."
   },
   "AdminClasses": {
     "title": "Clases",
@@ -202,6 +210,7 @@
     "returned": "Reserva cancelada",
     "expired": "Caducadas",
     "adjusted": "Corrección",
-    "staff": "Reserva cualquier clase sin necesitar un plan."
+    "staff": "Reserva cualquier clase sin necesitar un plan.",
+    "lost": "Cancelada fuera de plazo"
   }
 }

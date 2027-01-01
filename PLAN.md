@@ -118,11 +118,11 @@ Target dates: Checkpoint A `____`, Checkpoint B `____`, switch `____`
 **Branch:** `step-06-cancellations`
 
 **Gated tests**
-- [ ] One minute before the deadline returns the credit, and one minute after does not
-- [ ] The member sees which applies before confirming
-- [ ] When the gym cancels a class, every booked member gets their credit back, even after the deadline
-- [ ] Cancelling twice returns only one credit
-- [ ] Moving a class to a new time recalculates the deadline
+- [x] One minute before the deadline returns the credit, and one minute after does not
+- [x] The member sees which applies before confirming
+- [x] When the gym cancels a class, every booked member gets their credit back, even after the deadline
+- [x] Cancelling twice returns only one credit
+- [x] Moving a class to a new time recalculates the deadline
 
 ### Step 07: Alerts and background jobs
 **What and why:** Email and phone alerts, sent by a reliable queue. The waitlist can't work without them.

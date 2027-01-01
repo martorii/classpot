@@ -18,6 +18,10 @@ export interface ClassSession {
   capacity: number;
   booked: number;
   myBookingId: string | null;
+  /** False if they booked with an unlimited plan, or as staff. */
+  myBookingUsedCredit: boolean;
+  /** Cancelling later than this loses the credit. */
+  cancelBy: string;
   cancelled: boolean;
   /** Comes from a weekly class, and hasn't been separated from it. */
   weekly: boolean;
@@ -50,6 +54,8 @@ export async function listSessions(db: Db, gymId: string, from: string, to: stri
     capacity: session.capacity,
     booked: session.booked,
     myBookingId: session.my_booking_id,
+    myBookingUsedCredit: session.my_booking_used_credit,
+    cancelBy: session.cancel_by,
     cancelled: session.cancelled,
     weekly: session.weekly,
   }));
@@ -104,7 +110,11 @@ export async function bookSession(db: Db, sessionId: string): Promise<Result<str
   return error ? failure(error) : success(data);
 }
 
-export async function cancelBooking(db: Db, bookingId: string): Promise<Result<null>> {
-  const { error } = await db.rpc("cancel_booking", { booking_id: bookingId });
+/**
+ * After the gym's deadline this loses the credit, so it fails with "late_cancellation" unless
+ * "acceptLate". Before the deadline the credit always comes back.
+ */
+export async function cancelBooking(db: Db, bookingId: string, acceptLate: boolean): Promise<Result<null>> {
+  const { error } = await db.rpc("cancel_booking", { booking_id: bookingId, accept_late: acceptLate });
   return error ? failure(error) : success(null);
 }

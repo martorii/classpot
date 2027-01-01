@@ -20,7 +20,8 @@ export default async function GymPage({ params, searchParams }: PageProps<"/[loc
   const mine = profiles.find(({ gym }) => gym.slug === slug);
   const others = profiles.filter(({ gym }) => gym.slug !== slug);
   const timeZone = mine?.gym.time_zone ?? "UTC";
-  const today = localDay(new Date(), timeZone);
+  const now = new Date();
+  const today = localDay(now, timeZone);
   const week = startOfWeek(parseDay((await searchParams).week) ?? today);
   const [sessions, plans] = mine
     ? await Promise.all([listSessions(db, mine.gym.id, week, addDays(week, 6)), listEntitlements(db, mine.id)])
@@ -48,7 +49,14 @@ export default async function GymPage({ params, searchParams }: PageProps<"/[loc
       {mine?.role === "admin" && <Link href={`/g/${slug}/admin`}>{t("manage")}</Link>}
       {mine && (
         <WeekTimetable sessions={sessions} timeZone={timeZone} week={week} path={`/g/${slug}`}>
-          {(session) => <BookingControls session={session} />}
+          {(session) => (
+            <BookingControls
+              session={session}
+              timeZone={timeZone}
+              now={now}
+              usesCredits={mine.role === "member" && !plans.some(({ kind }) => kind === "unlimited")}
+            />
+          )}
         </WeekTimetable>
       )}
       {mine?.role === "member" && (

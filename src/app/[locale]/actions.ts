@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { getLocale } from "next-intl/server";
 import { safeNextPath, sendSignInCode, verifySignInCode } from "@/core/auth";
-import { acceptInvite, createGym, createInvite, joinGym, type InviteRole } from "@/core/gyms";
+import { acceptInvite, createGym, createInvite, joinGym, setCancellationHours, type InviteRole } from "@/core/gyms";
 import type { ErrorCode, Result } from "@/core/result";
 import { bookSession, cancelBooking, cancelSession, createSession, updateSession } from "@/core/sessions";
 import { adjustCredits, archiveProduct, assignProduct, createProduct, endEntitlement, type NewProduct } from "@/core/plans";
@@ -15,7 +15,7 @@ export interface FormState {
   error?: ErrorCode;
   /** Set once the code has been sent. */
   email?: string;
-  /** With "has_bookings": how many would be cancelled. Sending the form again confirms it. */
+  /** With "has_bookings": how many would be cancelled. */
   count?: number;
   /** Set once a one-off class has been added: its date. */
   addedOn?: string;
@@ -155,7 +155,9 @@ export async function bookAction(_: FormState, form: FormData): Promise<FormStat
 }
 
 export async function cancelBookingAction(_: FormState, form: FormData): Promise<FormState> {
-  return finishGymChange(await cancelBooking(await createRequestClient(), text(form, "bookingId")));
+  return finishGymChange(
+    await cancelBooking(await createRequestClient(), text(form, "bookingId"), confirmed(form)),
+  );
 }
 
 const optionalNumber = (form: FormData, name: string) => (text(form, name) ? Number(text(form, name)) : null);
@@ -194,5 +196,11 @@ export async function endEntitlementAction(_: FormState, form: FormData): Promis
 export async function adjustCreditsAction(_: FormState, form: FormData): Promise<FormState> {
   return finishGymChange(
     await adjustCredits(await createRequestClient(), text(form, "entitlementId"), Number(text(form, "amount"))),
+  );
+}
+
+export async function setCancellationHoursAction(_: FormState, form: FormData): Promise<FormState> {
+  return finishGymChange(
+    await setCancellationHours(await createRequestClient(), text(form, "gymId"), optionalNumber(form, "hours") ?? NaN),
   );
 }

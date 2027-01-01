@@ -1,10 +1,12 @@
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
+import { ActionForm } from "@/components/action-form";
 import { InviteForm } from "@/components/invite-form";
 import { Page } from "@/components/page";
 import { listMyProfiles, listOpenInvites, listPeople } from "@/core/gyms";
 import { Link } from "@/i18n/navigation";
 import { requireSession } from "@/lib/session";
+import { setCancellationHoursAction } from "../../../actions";
 
 export default async function GymAdminPage({ params }: PageProps<"/[locale]/g/[gym]/admin">) {
   const { gym: slug } = await params;
@@ -49,6 +51,24 @@ export default async function GymAdminPage({ params }: PageProps<"/[locale]/g/[g
             </ul>
           </>
         )}
+      </section>
+      <section>
+        <h2>{t("cancellation")}</h2>
+        <ActionForm key={mine.gym.cancellation_hours} action={setCancellationHoursAction} submitLabel={t("save")}>
+          <input type="hidden" name="gymId" value={mine.gym.id} />
+          <label>
+            {t("cancellationHours")}
+            <input
+              name="hours"
+              type="number"
+              required
+              min={0}
+              max={168}
+              defaultValue={mine.gym.cancellation_hours}
+            />
+            <small>{t("cancellationHelp")}</small>
+          </label>
+        </ActionForm>
       </section>
     </Page>
   );
