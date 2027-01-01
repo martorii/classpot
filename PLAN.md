@@ -157,10 +157,10 @@ The check on real phones moved to Checkpoint A, because nobody can sign in on th
 **Branch:** `step-09-attendance`
 
 **Gated tests**
-- [ ] An instructor sees only their own classes
-- [ ] An instructor cannot reach payment or plan data, on screen or through the API
-- [ ] Marking a no-show does not take a second credit
-- [ ] An admin can correct attendance afterwards
+- [x] An instructor sees only their own classes
+- [x] An instructor cannot reach payment or plan data, on screen or through the API
+- [x] Marking a no-show does not take a second credit
+- [x] An admin can correct attendance afterwards
 
 ### Step 10: Calendar feed
 **What and why:** One private link that keeps a member's bookings in their calendar.

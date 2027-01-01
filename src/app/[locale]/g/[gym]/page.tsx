@@ -47,6 +47,11 @@ export default async function GymPage({ params, searchParams }: PageProps<"/[loc
         </ActionForm>
       )}
       {mine && <p>{t("welcome", { name: mine.name, role: tRoles(mine.role) })}</p>}
+      {mine && mine.role !== "member" && (
+        <p>
+          <Link href={`/g/${slug}/attendance`}>{t("attendance")}</Link>
+        </p>
+      )}
       {mine?.role === "admin" && <Link href={`/g/${slug}/admin`}>{t("manage")}</Link>}
       {mine && (
         <WeekTimetable sessions={sessions} timeZone={timeZone} week={week} path={`/g/${slug}`}>

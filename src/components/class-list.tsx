@@ -6,19 +6,27 @@ import type { ClassSession } from "@/core/sessions";
 import { Link } from "@/i18n/navigation";
 import { ActionForm } from "./action-form";
 
-interface Props {
-  sessions: ClassSession[];
+/** What the week needs to know about each class. */
+type TimetableClass = Pick<
+  ClassSession,
+  "id" | "classType" | "instructor" | "startsAt" | "durationMinutes" | "cancelled"
+>;
+
+interface Props<T extends TimetableClass> {
+  sessions: T[];
   timeZone: string;
   /** The Monday of the week shown. */
   week: string;
   /** The page's address, for moving between weeks. */
   path: string;
   /** What goes under each class's name and time. */
-  children: (session: ClassSession) => ReactNode;
+  children: (session: T) => ReactNode;
+  /** Instead of "Timetable". */
+  heading?: string;
 }
 
 /** One week of classes, day by day, on the gym's own clock. */
-export function WeekTimetable({ sessions, timeZone, week, path, children }: Props) {
+export function WeekTimetable<T extends TimetableClass>({ sessions, timeZone, week, path, heading, children }: Props<T>) {
   const t = useTranslations("Classes");
   const format = useFormatter();
   const days = Map.groupBy(sessions, (session) => localDay(new Date(session.startsAt), timeZone));
@@ -26,8 +34,8 @@ export function WeekTimetable({ sessions, timeZone, week, path, children }: Prop
     format.dateTime(dayToDate(day), { ...options, timeZone: "UTC" });
   return (
     <section>
-      <h2>{t("title")}</h2>
-      <nav className="week" aria-label={t("title")}>
+      <h2>{heading ?? t("title")}</h2>
+      <nav className="week" aria-label={heading ?? t("title")}>
         <Link href={{ pathname: path, query: { week: addDays(week, -7) } }}>{t("previous")}</Link>
         <span>{t("weekOf", { day: dayName(week, { day: "numeric", month: "long" }) })}</span>
         <Link href={{ pathname: path, query: { week: addDays(week, 7) } }}>{t("next")}</Link>

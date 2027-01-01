@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { hasLocale } from "next-intl";
 import { getLocale } from "next-intl/server";
 import { deletePushSubscription, savePushSubscription, type PushSubscriptionData } from "@/core/alerts";
+import { setAttendance, type Attendance } from "@/core/attendance";
 import { rememberLanguage, safeNextPath, sendSignInCode, verifySignInCode } from "@/core/auth";
 import { acceptInvite, createGym, createInvite, joinGym, setCancellationHours, type InviteRole } from "@/core/gyms";
 import type { ErrorCode, Result } from "@/core/result";
@@ -240,5 +241,15 @@ export async function adjustCreditsAction(_: FormState, form: FormData): Promise
 export async function setCancellationHoursAction(_: FormState, form: FormData): Promise<FormState> {
   return finishGymChange(
     await setCancellationHours(await createRequestClient(), text(form, "gymId"), optionalNumber(form, "hours") ?? NaN),
+  );
+}
+
+export async function setAttendanceAction(_: FormState, form: FormData): Promise<FormState> {
+  return finishGymChange(
+    await setAttendance(
+      await createRequestClient(),
+      text(form, "bookingId"),
+      (text(form, "attendance") || null) as Attendance | null, // checked by the database
+    ),
   );
 }
